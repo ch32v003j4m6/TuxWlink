@@ -1,0 +1,497 @@
+# TuxWLink: Español (es).
+# EN:> the English text, ES:> its translation; \n is a line break.
+
+EN:>Scanning probes
+ES:>Buscando programadores
+
+EN:>Open Firmware
+ES:>Abrir firmware
+
+EN:>Loaded {} ({}, {})
+ES:>{} cargado ({}, {})
+
+EN:>Open a firmware file first
+ES:>Primero abra un archivo de firmware
+
+EN:>No usable WCH-Link in RV mode
+ES:>No hay un WCH-Link utilizable en modo RV
+
+EN:>Preparing
+ES:>Preparando
+
+EN:>Erasing
+ES:>Borrando
+
+EN:>Protecting
+ES:>Protegiendo
+
+EN:>Unprotecting
+ES:>Quitando la protección
+
+EN:>Switching mode
+ES:>Cambiando de modo
+
+EN:>Switching power
+ES:>Cambiando la alimentación
+
+EN:>Log copied to clipboard
+ES:>Registro copiado al portapapeles
+
+EN:>“{}” is not a valid hexadecimal address
+ES:>«{}» no es una dirección hexadecimal válida
+
+EN:>No Firmware Selected
+ES:>Ningún firmware seleccionado
+
+EN:>Drop an ELF, Intel HEX or BIN file here
+ES:>Suelte aquí un archivo ELF, Intel HEX o BIN
+
+EN:>Open…
+ES:>Abrir…
+
+EN:>{} · {} · start address:
+ES:>{} · {} · dirección inicial:
+
+EN:>{} · {} · at {}
+ES:>{} · {} · en {}
+
+EN:>{} · {} · {} sections from {}
+ES:>{} · {} · {} secciones desde {}
+
+EN:>None
+ES:>Ninguno
+
+EN:>No WCH-Link connected
+ES:>Ningún WCH-Link conectado
+
+EN:>In DAP mode — switch to RV mode from this menu
+ES:>En modo DAP: cambie a modo RV desde este menú
+
+EN:>Auto
+ES:>Auto
+
+EN:>Ready
+ES:>Listo
+
+EN:>Flashing…
+ES:>Programando…
+
+EN:>Flash
+ES:>Programar
+
+EN:>No Access to the Probe
+ES:>Sin acceso al programador
+
+EN:>Your user may not open USB device 1a86:{} ({} mode). Install udev rules for both probe modes (1a86:8010 and 1a86:8012); no replug is needed.
+ES:>Su usuario no puede abrir el dispositivo USB 1a86:{} (modo {}). Instale las reglas udev para ambos modos (1a86:8010 y 1a86:8012); no hace falta reconectarlo.
+
+EN:>Copy Command
+ES:>Copiar comando
+
+EN:>Command copied — run it in a terminal
+ES:>Comando copiado: ejecútelo en una terminal
+
+EN:>Install Rules…
+ES:>Instalar reglas…
+
+EN:>Installing udev rules
+ES:>Instalando reglas udev
+
+EN:>Detect Again
+ES:>Detectar de nuevo
+
+EN:>Detect
+ES:>Detectar
+
+EN:>Detecting
+ES:>Detectando
+
+EN:>Not detected yet
+ES:>Aún no detectado
+
+EN:>Wire SWDIO/SWCLK (or SDI) and press Detect
+ES:>Conecte SWDIO/SWCLK (o SDI) al chip
+
+EN:>Chip
+ES:>Chip
+
+EN:>Chip ID
+ES:>ID del chip
+
+EN:>Flash size
+ES:>Tamaño de flash
+
+EN:>Unique ID copied
+ES:>ID único copiado
+
+EN:>Protected
+ES:>Protegido
+
+EN:>Off
+ES:>Desactivada
+
+EN:>Power cycle
+ES:>Ciclo de alimentación
+
+EN:>RST pin
+ES:>Pin RST
+
+EN:>Reset
+ES:>Reiniciar
+
+EN:>Resetting
+ES:>Reiniciando
+
+EN:>Unlock…
+ES:>Desbloquear…
+
+EN:>Lock…
+ES:>Bloquear…
+
+EN:>Erase…
+ES:>Borrar…
+
+EN:>Log
+ES:>Registro
+
+EN:>1 message
+ES:>1 mensaje
+
+EN:>{} messages
+ES:>{} mensajes
+
+EN:>Verbose
+ES:>Detallado
+
+EN:>Nothing logged yet
+ES:>Aún no hay registros
+
+EN:>Before writing
+ES:>Antes de escribir
+
+EN:>Erase whole flash
+ES:>Borrar toda la flash
+
+EN:>After writing
+ES:>Después de escribir
+
+EN:>Verify
+ES:>Verificar
+
+EN:>Read back and compare
+ES:>Leer de nuevo y comparar
+
+EN:>Reset and run
+ES:>Reiniciar y ejecutar
+
+EN:>Enable SDI print
+ES:>Activar salida SDI
+
+EN:>printf via the probe's serial port
+ES:>printf por el puerto serie del programador
+
+EN:>Needs a WCH-LinkE probe
+ES:>Requiere un WCH-LinkE
+
+EN:>No probes found
+ES:>No se encontraron programadores
+
+EN:>Switch probe
+ES:>Cambiar de programador
+
+EN:>DAP mode
+ES:>Modo DAP
+
+EN:>Search Again
+ES:>Buscar de nuevo
+
+EN:>Auto-detect
+ES:>Detección automática
+
+EN:>Use whatever the target reports
+ES:>Lo que indique el chip
+
+EN:>Open Firmware…
+ES:>Abrir firmware…
+
+EN:>Search for Probes
+ES:>Buscar programadores
+
+EN:>wlink on GitHub
+ES:>wlink en GitHub
+
+EN:>About TuxWLink
+ES:>Acerca de TuxWLink
+
+EN:>Quit
+ES:>Salir
+
+EN:>No USB access — udev rule missing
+ES:>Sin acceso USB: falta la regla udev
+
+EN:>Unknown
+ES:>Desconocido
+
+EN:>Not readable in DAP mode
+ES:>No legible en modo DAP
+
+EN:>Model
+ES:>Modelo
+
+EN:>Firmware
+ES:>Firmware
+
+EN:>USB selector
+ES:>Selector USB
+
+EN:>Mode
+ES:>Modo
+
+EN:>To DAP
+ES:>A DAP
+
+EN:>To RV
+ES:>A RV
+
+EN:>Power
+ES:>Alimentación
+
+EN:>Erase Code Flash?
+ES:>¿Borrar la flash de código?
+
+EN:>The firmware on the target will be removed. This cannot be undone.
+ES:>Se eliminará el firmware del chip. No se puede deshacer.
+
+EN:>Erase
+ES:>Borrar
+
+EN:>Enable Read Protection?
+ES:>¿Activar la protección de lectura?
+
+EN:>The flash can no longer be read through the debug interface. Removing protection later erases the whole chip.
+ES:>La flash ya no podrá leerse por la interfaz de depuración. Quitar la protección más tarde borra todo el chip.
+
+EN:>Protect
+ES:>Proteger
+
+EN:>Remove Read Protection?
+ES:>¿Quitar la protección de lectura?
+
+EN:>On a protected chip this mass-erases the code flash.
+ES:>En un chip protegido esto borra por completo la flash de código.
+
+EN:>Unprotect
+ES:>Desproteger
+
+EN:>Switch to DAP Mode?
+ES:>¿Cambiar a modo DAP?
+
+EN:>The probe re-enumerates as CMSIS-DAP for ARM targets and can no longer flash RISC-V chips until switched back.
+ES:>El programador se vuelve a enumerar como CMSIS-DAP para chips ARM y no podrá programar chips RISC-V hasta volver a cambiarlo.
+
+EN:>Switch
+ES:>Cambiar
+
+EN:>Switch to RV Mode?
+ES:>¿Cambiar a modo RV?
+
+EN:>The probe re-enumerates as WCH-Link RV, used for RISC-V targets.
+ES:>El programador se vuelve a enumerar como WCH-Link RV, para chips RISC-V.
+
+EN:>Cancel
+ES:>Cancelar
+
+EN:>A GNOME-style front end for wlink
+ES:>Una interfaz al estilo GNOME para wlink
+
+EN:>Flashing is done by the wlink library from the ch32-rs project. Built with GPUI.
+ES:>La programación la realiza la biblioteca wlink del proyecto ch32-rs. Creado con GPUI.
+
+EN:>Close
+ES:>Cerrar
+
+EN:>No WCH-Link found
+ES:>No se encontró ningún WCH-Link
+
+EN:>Found 1 probe
+ES:>Se encontró 1 programador
+
+EN:>Found {} probes
+ES:>Se encontraron {} programadores
+
+EN:>Attaching target
+ES:>Conectando con el chip
+
+EN:>Detected {}
+ES:>Detectado {}
+
+EN:>{} does not support flash protection
+ES:>{} no admite protección de flash
+
+EN:>Protecting flash
+ES:>Protegiendo la flash
+
+EN:>Removing protection
+ES:>Quitando la protección
+
+EN:>Flash read-protected
+ES:>Flash protegida contra lectura
+
+EN:>Flash protection removed
+ES:>Protección de la flash eliminada
+
+EN:>Target reset and running
+ES:>Chip reiniciado y en ejecución
+
+EN:>3.3 V output enabled
+ES:>Salida de 3,3 V activada
+
+EN:>3.3 V output disabled
+ES:>Salida de 3,3 V desactivada
+
+EN:>5 V output enabled
+ES:>Salida de 5 V activada
+
+EN:>5 V output disabled
+ES:>Salida de 5 V desactivada
+
+EN:>Waiting for authorisation
+ES:>Esperando autorización
+
+EN:>Re-reading probes
+ES:>Volviendo a leer los programadores
+
+EN:>udev rules installed
+ES:>Reglas udev instaladas
+
+EN:>Switching probe mode
+ES:>Cambiando el modo del programador
+
+EN:>Waiting for the probe to re-enumerate
+ES:>Esperando a que el programador se vuelva a enumerar
+
+EN:>Probe switched to DAP mode
+ES:>Programador cambiado a modo DAP
+
+EN:>Probe switched to RV mode
+ES:>Programador cambiado a modo RV
+
+EN:>Reading chip identity
+ES:>Leyendo la identidad del chip
+
+EN:>Reading electronic signature
+ES:>Leyendo la firma electrónica
+
+EN:>Reading firmware
+ES:>Leyendo el firmware
+
+EN:>Erasing flash
+ES:>Borrando la flash
+
+EN:>Writing section {}/{} · {} at {}
+ES:>Escribiendo sección {}/{} · {} en {}
+
+EN:>Writing {} at {}
+ES:>Escribiendo {} en {}
+
+EN:>Verifying {}/{}
+ES:>Verificando {}/{}
+
+EN:>Verification failed at {}: wrote {}, read {}
+ES:>La verificación falló en {}: escrito {}, leído {}
+
+EN:>Resetting target
+ES:>Reiniciando el chip
+
+EN:>SDI print enabled: open the WCH-Link serial port to read it
+ES:>Salida SDI activada: abra el puerto serie del WCH-Link para leerla
+
+EN:>Flashed {} successfully
+ES:>{} programados correctamente
+
+EN:>Choose the chip family (or detect it) before a special erase
+ES:>Elija la familia de chip (o detéctela) antes de un borrado especial
+
+EN:>Opening probe
+ES:>Abriendo el programador
+
+EN:>Flash erased
+ES:>Flash borrada
+
+EN:>The probe is in use by another program (openocd, wlink …). Close it and try again.
+ES:>Otro programa está usando el programador (openocd, wlink…). Ciérrelo e inténtelo de nuevo.
+
+EN:>No permission to open the probe's USB device. Install the udev rules (Install Rules… in the banner or the Probe menu) and try again.
+ES:>Sin permiso para abrir el dispositivo USB del programador. Instale las reglas udev («Instalar reglas…» en el aviso o en el menú del programador) e inténtelo de nuevo.
+
+EN:>The chip does not respond. Check that it is powered and wired to the probe (SWDIO, SWCLK, GND — or SDI for CH32V003), and that its debug interface is enabled.
+ES:>El chip no responde. Compruebe que esté alimentado y conectado al programador (SWDIO, SWCLK, GND, o SDI en el CH32V003) y que su interfaz de depuración esté activada.
+
+EN:>The probe rejected the command (code {}). Replug the probe and try again.
+ES:>El programador rechazó el comando (código {}). Reconéctelo e inténtelo de nuevo.
+
+EN:>No WCH-Link found. Check the USB cable.
+ES:>No se encontró ningún WCH-Link. Revise el cable USB.
+
+EN:>The probe is in DAP mode. Switch it to RV mode in the Probe menu.
+ES:>El programador está en modo DAP. Cámbielo a modo RV en el menú del programador.
+
+EN:>This WCH-Link model cannot program {}. A WCH-LinkE is needed.
+ES:>Este modelo de WCH-Link no puede programar {}. Se necesita un WCH-LinkE.
+
+EN:>Unknown chip family ({}). Pick the chip family manually from the chip menu.
+ES:>Familia de chip desconocida ({}). Elíjala manualmente en el menú del chip.
+
+EN:>{} is selected but a {} is connected. Choose Auto-detect or {}.
+ES:>Está seleccionado {}, pero hay un {} conectado. Elija Detección automática o {}.
+
+EN:>The probe stopped responding. Replug it and try again.
+ES:>El programador dejó de responder. Reconéctelo e inténtelo de nuevo.
+
+EN:>The chip's debug module did not respond. Reset the chip or power-cycle it and try again.
+ES:>El módulo de depuración del chip no respondió. Reinicie el chip o desconecte su alimentación y vuelva a intentarlo.
+
+EN:>The probe sent an unexpected reply. Replug it and try again.
+ES:>El programador envió una respuesta inesperada. Reconéctelo e inténtelo de nuevo.
+
+EN:>USB communication with the probe failed ({}). Replug it and try again.
+ES:>Falló la comunicación USB con el programador ({}). Reconéctelo e inténtelo de nuevo.
+
+EN:>No permission for USB device 1a86:{} — udev rule missing
+ES:>Sin permiso para el dispositivo USB 1a86:{}: falta la regla udev
+
+EN:>Authorisation was cancelled or refused
+ES:>La autorización se canceló o se denegó
+
+EN:>Installing udev rules failed: {}
+ES:>Falló la instalación de las reglas udev: {}
+
+EN:>High
+ES:>Alta
+
+EN:>Medium
+ES:>Media
+
+EN:>Low
+ES:>Baja
+
+EN:>Debug interface
+ES:>Interfaz de depuración
+
+EN:>Erase through SWD/SDI
+ES:>Borrar mediante SWD/SDI
+
+EN:>Probe cuts target power first
+ES:>El programador corta antes la alimentación del chip
+
+EN:>Needs the nRST line connected
+ES:>Requiere la línea nRST conectada
+
+EN:>Probe
+ES:>Programador
+
+EN:>TuxWLink {} started
+ES:>TuxWLink {} iniciado
+
+EN:>Raw binary
+ES:>Binario sin formato

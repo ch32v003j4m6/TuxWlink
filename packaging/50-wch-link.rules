@@ -1,0 +1,4 @@
+# WCH-Link probes: RV mode (8010) and DAP mode (8012).
+# Copy to /etc/udev/rules.d/, then: sudo udevadm control --reload && sudo udevadm trigger
+SUBSYSTEM=="usb", ATTR{idVendor}=="1a86", ATTR{idProduct}=="8010", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTR{idVendor}=="1a86", ATTR{idProduct}=="8012", TAG+="uaccess"

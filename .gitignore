@@ -1,0 +1,9 @@
+/target/
+.DS_Store
+*.log
+.env
+
+# Local tool and session files (absolute paths, not for the repository)
+/.mcp.json
+/.claude/settings.local.json
+/CLAUDE.local.md

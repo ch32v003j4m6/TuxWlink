@@ -1,0 +1,497 @@
+# TuxWLink: 中文 (zh).
+# EN:> the English text, ZH:> its translation; \n is a line break.
+
+EN:>Scanning probes
+ZH:>正在搜索编程器
+
+EN:>Open Firmware
+ZH:>打开固件
+
+EN:>Loaded {} ({}, {})
+ZH:>已加载 {}（{}，{}）
+
+EN:>Open a firmware file first
+ZH:>请先打开固件文件
+
+EN:>No usable WCH-Link in RV mode
+ZH:>没有可用的 RV 模式 WCH-Link
+
+EN:>Preparing
+ZH:>正在准备
+
+EN:>Erasing
+ZH:>正在擦除
+
+EN:>Protecting
+ZH:>正在加保护
+
+EN:>Unprotecting
+ZH:>正在解除保护
+
+EN:>Switching mode
+ZH:>正在切换模式
+
+EN:>Switching power
+ZH:>正在切换电源
+
+EN:>Log copied to clipboard
+ZH:>日志已复制到剪贴板
+
+EN:>“{}” is not a valid hexadecimal address
+ZH:>“{}”不是有效的十六进制地址
+
+EN:>No Firmware Selected
+ZH:>未选择固件
+
+EN:>Drop an ELF, Intel HEX or BIN file here
+ZH:>将 ELF、Intel HEX 或 BIN 文件拖放到此处
+
+EN:>Open…
+ZH:>打开…
+
+EN:>{} · {} · start address:
+ZH:>{} · {} · 起始地址：
+
+EN:>{} · {} · at {}
+ZH:>{} · {} · 位于 {}
+
+EN:>{} · {} · {} sections from {}
+ZH:>{} · {} · {} 个段，起始于 {}
+
+EN:>None
+ZH:>无
+
+EN:>No WCH-Link connected
+ZH:>未连接 WCH-Link
+
+EN:>In DAP mode — switch to RV mode from this menu
+ZH:>处于 DAP 模式——请在此菜单中切换到 RV 模式
+
+EN:>Auto
+ZH:>自动
+
+EN:>Ready
+ZH:>就绪
+
+EN:>Flashing…
+ZH:>正在烧录…
+
+EN:>Flash
+ZH:>烧录
+
+EN:>No Access to the Probe
+ZH:>无法访问编程器
+
+EN:>Your user may not open USB device 1a86:{} ({} mode). Install udev rules for both probe modes (1a86:8010 and 1a86:8012); no replug is needed.
+ZH:>当前用户无法打开 USB 设备 1a86:{}（{} 模式）。请为两种模式（1a86:8010 和 1a86:8012）安装 udev 规则，无需重新插拔。
+
+EN:>Copy Command
+ZH:>复制命令
+
+EN:>Command copied — run it in a terminal
+ZH:>命令已复制——请在终端中运行
+
+EN:>Install Rules…
+ZH:>安装规则…
+
+EN:>Installing udev rules
+ZH:>正在安装 udev 规则
+
+EN:>Detect Again
+ZH:>重新检测
+
+EN:>Detect
+ZH:>检测
+
+EN:>Detecting
+ZH:>正在检测
+
+EN:>Not detected yet
+ZH:>尚未检测
+
+EN:>Wire SWDIO/SWCLK (or SDI) and press Detect
+ZH:>连接 SWDIO/SWCLK（或 SDI）后点击“检测”
+
+EN:>Chip
+ZH:>芯片
+
+EN:>Chip ID
+ZH:>芯片 ID
+
+EN:>Flash size
+ZH:>Flash 容量
+
+EN:>Unique ID copied
+ZH:>唯一 ID 已复制
+
+EN:>Protected
+ZH:>已保护
+
+EN:>Off
+ZH:>关闭
+
+EN:>Power cycle
+ZH:>断电重启
+
+EN:>RST pin
+ZH:>RST 引脚
+
+EN:>Reset
+ZH:>复位
+
+EN:>Resetting
+ZH:>正在复位
+
+EN:>Unlock…
+ZH:>解锁…
+
+EN:>Lock…
+ZH:>加锁…
+
+EN:>Erase…
+ZH:>擦除…
+
+EN:>Log
+ZH:>日志
+
+EN:>1 message
+ZH:>1 条消息
+
+EN:>{} messages
+ZH:>{} 条消息
+
+EN:>Verbose
+ZH:>详细
+
+EN:>Nothing logged yet
+ZH:>暂无日志
+
+EN:>Before writing
+ZH:>写入前
+
+EN:>Erase whole flash
+ZH:>擦除整个 Flash
+
+EN:>After writing
+ZH:>写入后
+
+EN:>Verify
+ZH:>校验
+
+EN:>Read back and compare
+ZH:>回读并比较
+
+EN:>Reset and run
+ZH:>复位并运行
+
+EN:>Enable SDI print
+ZH:>启用 SDI 打印
+
+EN:>printf via the probe's serial port
+ZH:>通过编程器串口输出 printf
+
+EN:>Needs a WCH-LinkE probe
+ZH:>需要 WCH-LinkE 编程器
+
+EN:>No probes found
+ZH:>未找到编程器
+
+EN:>Switch probe
+ZH:>切换编程器
+
+EN:>DAP mode
+ZH:>DAP 模式
+
+EN:>Search Again
+ZH:>重新搜索
+
+EN:>Auto-detect
+ZH:>自动检测
+
+EN:>Use whatever the target reports
+ZH:>使用目标芯片报告的类型
+
+EN:>Open Firmware…
+ZH:>打开固件…
+
+EN:>Search for Probes
+ZH:>搜索编程器
+
+EN:>wlink on GitHub
+ZH:>GitHub 上的 wlink
+
+EN:>About TuxWLink
+ZH:>关于 TuxWLink
+
+EN:>Quit
+ZH:>退出
+
+EN:>No USB access — udev rule missing
+ZH:>无 USB 访问权限——缺少 udev 规则
+
+EN:>Unknown
+ZH:>未知
+
+EN:>Not readable in DAP mode
+ZH:>DAP 模式下无法读取
+
+EN:>Model
+ZH:>型号
+
+EN:>Firmware
+ZH:>固件
+
+EN:>USB selector
+ZH:>USB 选择器
+
+EN:>Mode
+ZH:>模式
+
+EN:>To DAP
+ZH:>切换到 DAP
+
+EN:>To RV
+ZH:>切换到 RV
+
+EN:>Power
+ZH:>供电
+
+EN:>Erase Code Flash?
+ZH:>擦除代码 Flash？
+
+EN:>The firmware on the target will be removed. This cannot be undone.
+ZH:>目标芯片上的固件将被删除，此操作无法撤销。
+
+EN:>Erase
+ZH:>擦除
+
+EN:>Enable Read Protection?
+ZH:>启用读保护？
+
+EN:>The flash can no longer be read through the debug interface. Removing protection later erases the whole chip.
+ZH:>此后将无法通过调试接口读取 Flash。以后解除保护会擦除整个芯片。
+
+EN:>Protect
+ZH:>保护
+
+EN:>Remove Read Protection?
+ZH:>解除读保护？
+
+EN:>On a protected chip this mass-erases the code flash.
+ZH:>对已保护的芯片，这会整片擦除代码 Flash。
+
+EN:>Unprotect
+ZH:>解除保护
+
+EN:>Switch to DAP Mode?
+ZH:>切换到 DAP 模式？
+
+EN:>The probe re-enumerates as CMSIS-DAP for ARM targets and can no longer flash RISC-V chips until switched back.
+ZH:>编程器将重新枚举为用于 ARM 芯片的 CMSIS-DAP，切换回来之前无法烧录 RISC-V 芯片。
+
+EN:>Switch
+ZH:>切换
+
+EN:>Switch to RV Mode?
+ZH:>切换到 RV 模式？
+
+EN:>The probe re-enumerates as WCH-Link RV, used for RISC-V targets.
+ZH:>编程器将重新枚举为用于 RISC-V 芯片的 WCH-Link RV。
+
+EN:>Cancel
+ZH:>取消
+
+EN:>A GNOME-style front end for wlink
+ZH:>GNOME 风格的 wlink 图形界面
+
+EN:>Flashing is done by the wlink library from the ch32-rs project. Built with GPUI.
+ZH:>烧录由 ch32-rs 项目的 wlink 库完成。使用 GPUI 构建。
+
+EN:>Close
+ZH:>关闭
+
+EN:>No WCH-Link found
+ZH:>未找到 WCH-Link
+
+EN:>Found 1 probe
+ZH:>找到 1 个编程器
+
+EN:>Found {} probes
+ZH:>找到 {} 个编程器
+
+EN:>Attaching target
+ZH:>正在连接目标芯片
+
+EN:>Detected {}
+ZH:>已检测到 {}
+
+EN:>{} does not support flash protection
+ZH:>{} 不支持 Flash 保护
+
+EN:>Protecting flash
+ZH:>正在保护 Flash
+
+EN:>Removing protection
+ZH:>正在解除保护
+
+EN:>Flash read-protected
+ZH:>Flash 已启用读保护
+
+EN:>Flash protection removed
+ZH:>Flash 保护已解除
+
+EN:>Target reset and running
+ZH:>芯片已复位并运行
+
+EN:>3.3 V output enabled
+ZH:>3.3 V 输出已开启
+
+EN:>3.3 V output disabled
+ZH:>3.3 V 输出已关闭
+
+EN:>5 V output enabled
+ZH:>5 V 输出已开启
+
+EN:>5 V output disabled
+ZH:>5 V 输出已关闭
+
+EN:>Waiting for authorisation
+ZH:>正在等待授权
+
+EN:>Re-reading probes
+ZH:>正在重新读取编程器
+
+EN:>udev rules installed
+ZH:>udev 规则已安装
+
+EN:>Switching probe mode
+ZH:>正在切换编程器模式
+
+EN:>Waiting for the probe to re-enumerate
+ZH:>正在等待编程器重新枚举
+
+EN:>Probe switched to DAP mode
+ZH:>编程器已切换到 DAP 模式
+
+EN:>Probe switched to RV mode
+ZH:>编程器已切换到 RV 模式
+
+EN:>Reading chip identity
+ZH:>正在读取芯片标识
+
+EN:>Reading electronic signature
+ZH:>正在读取电子签名
+
+EN:>Reading firmware
+ZH:>正在读取固件
+
+EN:>Erasing flash
+ZH:>正在擦除 Flash
+
+EN:>Writing section {}/{} · {} at {}
+ZH:>正在写入第 {}/{} 段 · {}，地址 {}
+
+EN:>Writing {} at {}
+ZH:>正在写入 {}，地址 {}
+
+EN:>Verifying {}/{}
+ZH:>正在校验 {}/{}
+
+EN:>Verification failed at {}: wrote {}, read {}
+ZH:>校验失败，地址 {}：写入 {}，读出 {}
+
+EN:>Resetting target
+ZH:>正在复位芯片
+
+EN:>SDI print enabled: open the WCH-Link serial port to read it
+ZH:>SDI 打印已启用：打开 WCH-Link 串口即可查看
+
+EN:>Flashed {} successfully
+ZH:>已成功烧录 {}
+
+EN:>Choose the chip family (or detect it) before a special erase
+ZH:>特殊擦除前请先选择（或检测）芯片系列
+
+EN:>Opening probe
+ZH:>正在打开编程器
+
+EN:>Flash erased
+ZH:>Flash 已擦除
+
+EN:>The probe is in use by another program (openocd, wlink …). Close it and try again.
+ZH:>编程器正被其他程序（openocd、wlink 等）占用，请关闭后重试。
+
+EN:>No permission to open the probe's USB device. Install the udev rules (Install Rules… in the banner or the Probe menu) and try again.
+ZH:>无权限打开编程器的 USB 设备。请安装 udev 规则（横幅或编程器菜单中的“安装规则…”）后重试。
+
+EN:>The chip does not respond. Check that it is powered and wired to the probe (SWDIO, SWCLK, GND — or SDI for CH32V003), and that its debug interface is enabled.
+ZH:>芯片无响应。请检查芯片是否已供电并已连接到编程器（SWDIO、SWCLK、GND，CH32V003 为 SDI），以及其调试接口是否已启用。
+
+EN:>The probe rejected the command (code {}). Replug the probe and try again.
+ZH:>编程器拒绝了该命令（代码 {}）。请重新插拔编程器后重试。
+
+EN:>No WCH-Link found. Check the USB cable.
+ZH:>未找到 WCH-Link，请检查 USB 线缆。
+
+EN:>The probe is in DAP mode. Switch it to RV mode in the Probe menu.
+ZH:>编程器处于 DAP 模式，请在编程器菜单中切换到 RV 模式。
+
+EN:>This WCH-Link model cannot program {}. A WCH-LinkE is needed.
+ZH:>此型号的 WCH-Link 无法烧录 {}，需要 WCH-LinkE。
+
+EN:>Unknown chip family ({}). Pick the chip family manually from the chip menu.
+ZH:>未知的芯片系列（{}）。请在芯片菜单中手动选择。
+
+EN:>{} is selected but a {} is connected. Choose Auto-detect or {}.
+ZH:>已选择 {}，但连接的是 {}。请选择“自动检测”或 {}。
+
+EN:>The probe stopped responding. Replug it and try again.
+ZH:>编程器无响应，请重新插拔后重试。
+
+EN:>The chip's debug module did not respond. Reset the chip or power-cycle it and try again.
+ZH:>芯片的调试模块无响应。请复位芯片或断电重启后重试。
+
+EN:>The probe sent an unexpected reply. Replug it and try again.
+ZH:>编程器返回了意外的应答，请重新插拔后重试。
+
+EN:>USB communication with the probe failed ({}). Replug it and try again.
+ZH:>与编程器的 USB 通信失败（{}），请重新插拔后重试。
+
+EN:>No permission for USB device 1a86:{} — udev rule missing
+ZH:>无权限访问 USB 设备 1a86:{}——缺少 udev 规则
+
+EN:>Authorisation was cancelled or refused
+ZH:>授权已取消或被拒绝
+
+EN:>Installing udev rules failed: {}
+ZH:>安装 udev 规则失败：{}
+
+EN:>High
+ZH:>高
+
+EN:>Medium
+ZH:>中
+
+EN:>Low
+ZH:>低
+
+EN:>Debug interface
+ZH:>调试接口
+
+EN:>Erase through SWD/SDI
+ZH:>通过 SWD/SDI 擦除
+
+EN:>Probe cuts target power first
+ZH:>编程器先切断目标芯片的供电
+
+EN:>Needs the nRST line connected
+ZH:>需要连接 nRST 线
+
+EN:>Probe
+ZH:>编程器
+
+EN:>TuxWLink {} started
+ZH:>TuxWLink {} 已启动
+
+EN:>Raw binary
+ZH:>原始二进制

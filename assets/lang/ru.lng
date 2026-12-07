@@ -1,0 +1,497 @@
+# TuxWLink: Русский (ru).
+# EN:> the English text, RU:> its translation; \n is a line break.
+
+EN:>Scanning probes
+RU:>Поиск программаторов
+
+EN:>Open Firmware
+RU:>Открыть прошивку
+
+EN:>Loaded {} ({}, {})
+RU:>Загружено: {} ({}, {})
+
+EN:>Open a firmware file first
+RU:>Сначала откройте файл прошивки
+
+EN:>No usable WCH-Link in RV mode
+RU:>Нет доступного WCH-Link в режиме RV
+
+EN:>Preparing
+RU:>Подготовка
+
+EN:>Erasing
+RU:>Стирание
+
+EN:>Protecting
+RU:>Включение защиты
+
+EN:>Unprotecting
+RU:>Снятие защиты
+
+EN:>Switching mode
+RU:>Смена режима
+
+EN:>Switching power
+RU:>Переключение питания
+
+EN:>Log copied to clipboard
+RU:>Журнал скопирован в буфер обмена
+
+EN:>“{}” is not a valid hexadecimal address
+RU:>«{}» — неверный шестнадцатеричный адрес
+
+EN:>No Firmware Selected
+RU:>Прошивка не выбрана
+
+EN:>Drop an ELF, Intel HEX or BIN file here
+RU:>Перетащите сюда файл ELF, Intel HEX или BIN
+
+EN:>Open…
+RU:>Открыть…
+
+EN:>{} · {} · start address:
+RU:>{} · {} · начальный адрес:
+
+EN:>{} · {} · at {}
+RU:>{} · {} · по адресу {}
+
+EN:>{} · {} · {} sections from {}
+RU:>{} · {} · секций: {}, начиная с {}
+
+EN:>None
+RU:>Нет
+
+EN:>No WCH-Link connected
+RU:>WCH-Link не подключён
+
+EN:>In DAP mode — switch to RV mode from this menu
+RU:>В режиме DAP — переключите в RV в этом меню
+
+EN:>Auto
+RU:>Авто
+
+EN:>Ready
+RU:>Готово
+
+EN:>Flashing…
+RU:>Прошивка…
+
+EN:>Flash
+RU:>Прошить
+
+EN:>No Access to the Probe
+RU:>Нет доступа к программатору
+
+EN:>Your user may not open USB device 1a86:{} ({} mode). Install udev rules for both probe modes (1a86:8010 and 1a86:8012); no replug is needed.
+RU:>У вашего пользователя нет доступа к USB-устройству 1a86:{} (режим {}). Установите правила udev для обоих режимов (1a86:8010 и 1a86:8012); переподключать не нужно.
+
+EN:>Copy Command
+RU:>Скопировать команду
+
+EN:>Command copied — run it in a terminal
+RU:>Команда скопирована — выполните её в терминале
+
+EN:>Install Rules…
+RU:>Установить правила…
+
+EN:>Installing udev rules
+RU:>Установка правил udev
+
+EN:>Detect Again
+RU:>Определить снова
+
+EN:>Detect
+RU:>Определить
+
+EN:>Detecting
+RU:>Определение
+
+EN:>Not detected yet
+RU:>Чип ещё не определён
+
+EN:>Wire SWDIO/SWCLK (or SDI) and press Detect
+RU:>Подключите SWDIO/SWCLK (или SDI) к чипу
+
+EN:>Chip
+RU:>Чип
+
+EN:>Chip ID
+RU:>ID чипа
+
+EN:>Flash size
+RU:>Объём флеш-памяти
+
+EN:>Unique ID copied
+RU:>Уникальный ID скопирован
+
+EN:>Protected
+RU:>Защищён
+
+EN:>Off
+RU:>Выкл.
+
+EN:>Power cycle
+RU:>Сброс питанием
+
+EN:>RST pin
+RU:>Вывод RST
+
+EN:>Reset
+RU:>Сброс
+
+EN:>Resetting
+RU:>Сброс
+
+EN:>Unlock…
+RU:>Снять защиту…
+
+EN:>Lock…
+RU:>Защитить…
+
+EN:>Erase…
+RU:>Стереть…
+
+EN:>Log
+RU:>Журнал
+
+EN:>1 message
+RU:>Сообщений: 1
+
+EN:>{} messages
+RU:>Сообщений: {}
+
+EN:>Verbose
+RU:>Подробно
+
+EN:>Nothing logged yet
+RU:>Журнал пока пуст
+
+EN:>Before writing
+RU:>Перед записью
+
+EN:>Erase whole flash
+RU:>Стереть всю флеш-память
+
+EN:>After writing
+RU:>После записи
+
+EN:>Verify
+RU:>Проверить
+
+EN:>Read back and compare
+RU:>Прочитать и сравнить
+
+EN:>Reset and run
+RU:>Сбросить и запустить
+
+EN:>Enable SDI print
+RU:>Включить вывод SDI
+
+EN:>printf via the probe's serial port
+RU:>printf через последовательный порт программатора
+
+EN:>Needs a WCH-LinkE probe
+RU:>Нужен программатор WCH-LinkE
+
+EN:>No probes found
+RU:>Программаторы не найдены
+
+EN:>Switch probe
+RU:>Выбрать программатор
+
+EN:>DAP mode
+RU:>Режим DAP
+
+EN:>Search Again
+RU:>Искать снова
+
+EN:>Auto-detect
+RU:>Автоопределение
+
+EN:>Use whatever the target reports
+RU:>По ответу чипа
+
+EN:>Open Firmware…
+RU:>Открыть прошивку…
+
+EN:>Search for Probes
+RU:>Найти программаторы
+
+EN:>wlink on GitHub
+RU:>wlink на GitHub
+
+EN:>About TuxWLink
+RU:>О программе TuxWLink
+
+EN:>Quit
+RU:>Выход
+
+EN:>No USB access — udev rule missing
+RU:>Нет доступа к USB — не хватает правила udev
+
+EN:>Unknown
+RU:>Неизвестно
+
+EN:>Not readable in DAP mode
+RU:>Недоступно в режиме DAP
+
+EN:>Model
+RU:>Модель
+
+EN:>Firmware
+RU:>Прошивка
+
+EN:>USB selector
+RU:>USB-селектор
+
+EN:>Mode
+RU:>Режим
+
+EN:>To DAP
+RU:>В DAP
+
+EN:>To RV
+RU:>В RV
+
+EN:>Power
+RU:>Питание
+
+EN:>Erase Code Flash?
+RU:>Стереть флеш-память?
+
+EN:>The firmware on the target will be removed. This cannot be undone.
+RU:>Прошивка на чипе будет удалена. Это действие нельзя отменить.
+
+EN:>Erase
+RU:>Стереть
+
+EN:>Enable Read Protection?
+RU:>Включить защиту от чтения?
+
+EN:>The flash can no longer be read through the debug interface. Removing protection later erases the whole chip.
+RU:>Флеш-память больше нельзя будет прочитать через отладочный интерфейс. Снятие защиты потом сотрёт весь чип.
+
+EN:>Protect
+RU:>Защитить
+
+EN:>Remove Read Protection?
+RU:>Снять защиту от чтения?
+
+EN:>On a protected chip this mass-erases the code flash.
+RU:>На защищённом чипе это полностью сотрёт флеш-память.
+
+EN:>Unprotect
+RU:>Снять защиту
+
+EN:>Switch to DAP Mode?
+RU:>Переключить в режим DAP?
+
+EN:>The probe re-enumerates as CMSIS-DAP for ARM targets and can no longer flash RISC-V chips until switched back.
+RU:>Программатор переподключится как CMSIS-DAP для ARM и не сможет прошивать RISC-V, пока его не переключат обратно.
+
+EN:>Switch
+RU:>Переключить
+
+EN:>Switch to RV Mode?
+RU:>Переключить в режим RV?
+
+EN:>The probe re-enumerates as WCH-Link RV, used for RISC-V targets.
+RU:>Программатор переподключится как WCH-Link RV для чипов RISC-V.
+
+EN:>Cancel
+RU:>Отмена
+
+EN:>A GNOME-style front end for wlink
+RU:>Графическая оболочка для wlink в стиле GNOME
+
+EN:>Flashing is done by the wlink library from the ch32-rs project. Built with GPUI.
+RU:>Прошивку выполняет библиотека wlink проекта ch32-rs. Сделано на GPUI.
+
+EN:>Close
+RU:>Закрыть
+
+EN:>No WCH-Link found
+RU:>WCH-Link не найден
+
+EN:>Found 1 probe
+RU:>Найден 1 программатор
+
+EN:>Found {} probes
+RU:>Найдено программаторов: {}
+
+EN:>Attaching target
+RU:>Подключение к чипу
+
+EN:>Detected {}
+RU:>Определён {}
+
+EN:>{} does not support flash protection
+RU:>{} не поддерживает защиту флеш-памяти
+
+EN:>Protecting flash
+RU:>Включение защиты флеш-памяти
+
+EN:>Removing protection
+RU:>Снятие защиты
+
+EN:>Flash read-protected
+RU:>Защита от чтения включена
+
+EN:>Flash protection removed
+RU:>Защита снята
+
+EN:>Target reset and running
+RU:>Чип сброшен и запущен
+
+EN:>3.3 V output enabled
+RU:>Выход 3,3 В включён
+
+EN:>3.3 V output disabled
+RU:>Выход 3,3 В выключен
+
+EN:>5 V output enabled
+RU:>Выход 5 В включён
+
+EN:>5 V output disabled
+RU:>Выход 5 В выключен
+
+EN:>Waiting for authorisation
+RU:>Ожидание авторизации
+
+EN:>Re-reading probes
+RU:>Повторный поиск программаторов
+
+EN:>udev rules installed
+RU:>Правила udev установлены
+
+EN:>Switching probe mode
+RU:>Переключение режима программатора
+
+EN:>Waiting for the probe to re-enumerate
+RU:>Ожидание переподключения программатора
+
+EN:>Probe switched to DAP mode
+RU:>Программатор переключён в режим DAP
+
+EN:>Probe switched to RV mode
+RU:>Программатор переключён в режим RV
+
+EN:>Reading chip identity
+RU:>Чтение идентификатора чипа
+
+EN:>Reading electronic signature
+RU:>Чтение электронной подписи
+
+EN:>Reading firmware
+RU:>Чтение прошивки
+
+EN:>Erasing flash
+RU:>Стирание флеш-памяти
+
+EN:>Writing section {}/{} · {} at {}
+RU:>Запись секции {}/{} · {} по адресу {}
+
+EN:>Writing {} at {}
+RU:>Запись {} по адресу {}
+
+EN:>Verifying {}/{}
+RU:>Проверка {}/{}
+
+EN:>Verification failed at {}: wrote {}, read {}
+RU:>Ошибка проверки по адресу {}: записано {}, прочитано {}
+
+EN:>Resetting target
+RU:>Сброс чипа
+
+EN:>SDI print enabled: open the WCH-Link serial port to read it
+RU:>Вывод SDI включён: откройте последовательный порт WCH-Link, чтобы его читать
+
+EN:>Flashed {} successfully
+RU:>Успешно записано {}
+
+EN:>Choose the chip family (or detect it) before a special erase
+RU:>Перед особым стиранием выберите семейство чипа (или определите его)
+
+EN:>Opening probe
+RU:>Открытие программатора
+
+EN:>Flash erased
+RU:>Флеш-память стёрта
+
+EN:>The probe is in use by another program (openocd, wlink …). Close it and try again.
+RU:>Программатор занят другой программой (openocd, wlink …). Закройте её и повторите.
+
+EN:>No permission to open the probe's USB device. Install the udev rules (Install Rules… in the banner or the Probe menu) and try again.
+RU:>Нет прав на USB-устройство программатора. Установите правила udev («Установить правила…» в баннере или в меню программатора) и повторите.
+
+EN:>The chip does not respond. Check that it is powered and wired to the probe (SWDIO, SWCLK, GND — or SDI for CH32V003), and that its debug interface is enabled.
+RU:>Чип не отвечает. Проверьте, что он запитан и подключён к программатору (SWDIO, SWCLK, GND — или SDI для CH32V003), а его отладочный интерфейс включён.
+
+EN:>The probe rejected the command (code {}). Replug the probe and try again.
+RU:>Программатор отклонил команду (код {}). Переподключите его и повторите.
+
+EN:>No WCH-Link found. Check the USB cable.
+RU:>WCH-Link не найден. Проверьте USB-кабель.
+
+EN:>The probe is in DAP mode. Switch it to RV mode in the Probe menu.
+RU:>Программатор в режиме DAP. Переключите его в RV в меню программатора.
+
+EN:>This WCH-Link model cannot program {}. A WCH-LinkE is needed.
+RU:>Эта модель WCH-Link не умеет прошивать {}. Нужен WCH-LinkE.
+
+EN:>Unknown chip family ({}). Pick the chip family manually from the chip menu.
+RU:>Неизвестное семейство чипа ({}). Выберите его вручную в меню чипа.
+
+EN:>{} is selected but a {} is connected. Choose Auto-detect or {}.
+RU:>Выбран {}, но подключён {}. Выберите «Автоопределение» или {}.
+
+EN:>The probe stopped responding. Replug it and try again.
+RU:>Программатор перестал отвечать. Переподключите его и повторите.
+
+EN:>The chip's debug module did not respond. Reset the chip or power-cycle it and try again.
+RU:>Отладочный модуль чипа не ответил. Сбросьте чип или передёрните питание и повторите.
+
+EN:>The probe sent an unexpected reply. Replug it and try again.
+RU:>Программатор прислал неожиданный ответ. Переподключите его и повторите.
+
+EN:>USB communication with the probe failed ({}). Replug it and try again.
+RU:>Ошибка USB-связи с программатором ({}). Переподключите его и повторите.
+
+EN:>No permission for USB device 1a86:{} — udev rule missing
+RU:>Нет прав на USB-устройство 1a86:{} — не хватает правила udev
+
+EN:>Authorisation was cancelled or refused
+RU:>Авторизация отменена или отклонена
+
+EN:>Installing udev rules failed: {}
+RU:>Не удалось установить правила udev: {}
+
+EN:>High
+RU:>Высокая
+
+EN:>Medium
+RU:>Средняя
+
+EN:>Low
+RU:>Низкая
+
+EN:>Debug interface
+RU:>Отладочный интерфейс
+
+EN:>Erase through SWD/SDI
+RU:>Стирание через SWD/SDI
+
+EN:>Probe cuts target power first
+RU:>Программатор сначала отключает питание чипа
+
+EN:>Needs the nRST line connected
+RU:>Нужна подключённая линия nRST
+
+EN:>Probe
+RU:>Программатор
+
+EN:>TuxWLink {} started
+RU:>TuxWLink {} запущен
+
+EN:>Raw binary
+RU:>Двоичный файл

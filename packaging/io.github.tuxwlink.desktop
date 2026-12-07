@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=TuxWLink
+Comment=Flash CH32V and CH5xx RISC-V MCUs with a WCH-Link probe
+Exec=tuxwlink
+Icon=io.github.tuxwlink
+Terminal=false
+Categories=Development;Electronics;
+Keywords=WCH;CH32V;CH32;RISC-V;flash;programmer;wlink;
+StartupWMClass=io.github.tuxwlink
