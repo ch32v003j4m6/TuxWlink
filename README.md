@@ -55,6 +55,15 @@ Written in Rust with [GPUI](https://github.com/zed-industries/zed/tree/main/crat
 - Probe hot-plug detection, light/dark theme following the desktop, client-side
   decorations with GNOME-like header bar, popovers and alert dialogs.
 
+## Download
+
+[Releases](https://github.com/ch32v003j4m6/TuxWlink/releases) have an AppImage
+(`chmod +x TuxWLink-*.AppImage` and run it) and an archive with the binary and
+`install.sh` (installs to `~/.local`). They are built on Ubuntu 22.04 by GitHub
+Actions (`.github/workflows/release.yml`, on every `v*` tag) and need glibc 2.35
+or newer (Ubuntu 22.04+, Debian 12+, Fedora 36+) and a Wayland session.
+`packaging/package.sh` makes the same files from a local build.
+
 ## Build
 
 Rust 1.100 or newer (edition 2024). System libraries (Debian/Ubuntu names):

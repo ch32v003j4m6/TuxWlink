@@ -1,0 +1,71 @@
+# Builds the Linux release on Ubuntu 22.04, so that the binary needs no newer
+# glibc than 2.35 (Ubuntu 22.04+, Debian 12+, Fedora 36+), and attaches the
+# archive and the AppImage to the GitHub release of the tag.
+#
+# Runs when a tag v* is pushed, or by hand (Actions → Release → Run workflow)
+# for an existing tag, whose release assets are then replaced.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to build and publish (e.g. v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config clang libclang-dev libudev-dev \
+            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libvulkan-dev libfontconfig-dev libfreetype-dev \
+            libfuse2 desktop-file-utils
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: glibc needed
+        run: |
+          objdump -T target/release/tuxwlink | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1
+
+      - name: Package
+        run: |
+          curl -sSL --retry 3 -o appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          desktop-file-validate packaging/io.github.tuxwlink.desktop
+          APPIMAGE_EXTRACT_AND_RUN=1 APPIMAGETOOL="$PWD/appimagetool" \
+            packaging/package.sh target/release/tuxwlink "${TAG#v}" dist
+          ls -la dist
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 \
+            || gh release create "$TAG" --verify-tag --title "TuxWLink ${TAG#v}" --generate-notes
+          gh release upload "$TAG" dist/* --clobber
