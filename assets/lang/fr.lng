@@ -909,3 +909,12 @@ FR:>Impossible d’enregistrer les réglages : {}
 
 EN:>Cannot read {}
 FR:>Impossible de lire {}
+
+EN:>Recent Firmware
+FR:>Micrologiciels récents
+
+EN:>Clear List
+FR:>Vider la liste
+
+EN:>Cannot save the recent firmware list: {}
+FR:>Impossible d’enregistrer la liste des micrologiciels récents : {}

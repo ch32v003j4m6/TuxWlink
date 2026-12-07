@@ -18,6 +18,9 @@ pub enum AppEvent {
     Log(LogLine),
     Probes(Vec<ProbeEntry>),
     Target(TargetInfo),
+    /// The detected chip's read protection changed (protect, unprotect,
+    /// erase, flash with or without protection).
+    Protection(bool),
     /// A step of the running job. `fraction` is the share of the job done.
     Progress {
         label: String,

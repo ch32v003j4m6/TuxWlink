@@ -15,6 +15,8 @@ Written in Rust with [GPUI](https://github.com/zed-industries/zed/tree/main/crat
   read-back verify, **enable read protection** after writing (verify runs first),
   reset-and-run and SDI print; the active steps are summarised under the button.
   Options are kept between runs.
+- **Recent firmware**: the clock button next to *Open…* lists the last ten files
+  opened, newest first (files that no longer exist are left out).
 - **Automatic (production) flashing**: the **Auto** button next to Flash flashes
   every chip that is connected to the probe, once. The probe stays open and asks
   every 0.25 s whether a chip answers on SWD/SDI (one attach command, ~80 ms, no

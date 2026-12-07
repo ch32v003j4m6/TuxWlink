@@ -1,7 +1,7 @@
 //! Main window: state, event handling and rendering.
 
 use std::{
-    path::PathBuf,
+    path::{Path, PathBuf},
     sync::{
         Arc,
         atomic::{AtomicBool, Ordering},
@@ -138,6 +138,8 @@ enum Menu {
     Main,
     /// Interface language (button at the left of the header bar).
     Language,
+    /// Firmware files opened lately (button next to Open).
+    Recent,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -194,6 +196,8 @@ pub struct TuxWlink {
     speed: Speed,
     target: Option<TargetInfo>,
     firmware: Option<FirmwareSummary>,
+    /// Firmware files opened lately, the newest first.
+    recent: Vec<PathBuf>,
     address: Entity<Entry>,
     erase_before: bool,
     verify: bool,
@@ -305,6 +309,7 @@ impl TuxWlink {
             speed: Speed::High,
             target: None,
             firmware: None,
+            recent: crate::state::recent_firmware(),
             address,
             erase_before: flag("erase_before", false),
             verify: flag("verify", false),
@@ -476,6 +481,13 @@ impl TuxWlink {
                 }
             }
             AppEvent::Target(info) => self.target = Some(info),
+            AppEvent::Protection(protected) => {
+                if let Some(target) = &mut self.target
+                    && target.read_protected.is_some()
+                {
+                    target.read_protected = Some(protected);
+                }
+            }
             AppEvent::Progress { label, fraction } => {
                 if let Some(busy) = &mut self.busy {
                     busy.label = label;
@@ -562,6 +574,8 @@ impl TuxWlink {
     }
 
     fn load_firmware(&mut self, path: PathBuf, cx: &mut Context<Self>) {
+        // One spelling per file, so the recent list holds it once.
+        let path = std::fs::canonicalize(&path).unwrap_or(path);
         match worker::summarize_firmware(&path) {
             Ok(summary) => {
                 log::info!(
@@ -579,11 +593,21 @@ impl TuxWlink {
                 if let Some(folder) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
                     crate::state::set_last_folder(folder);
                 }
+                self.recent = crate::state::with_recent(&self.recent, &path);
+                crate::state::set_recent_firmware(&self.recent);
                 self.firmware = Some(summary);
                 self.last_flash = None;
             }
             Err(e) => {
                 log::error!(target: "tuxwlink", "{e:#}");
+                // A recent file that is gone; one that cannot be read now
+                // (being rebuilt, say) stays on the list.
+                if !path.exists()
+                    && let Some(i) = self.recent.iter().position(|p| *p == path)
+                {
+                    self.recent.remove(i);
+                    crate::state::set_recent_firmware(&self.recent);
+                }
             }
         }
         cx.notify();
@@ -1278,6 +1302,20 @@ impl TuxWlink {
                         .child(subtitle),
                 )
         };
+        // Recent firmware, other than the one loaded now.
+        let current = self.firmware.as_ref().map(|f| f.path.as_path());
+        let recent_offered = self.recent.iter().any(|p| Some(p.as_path()) != current);
+        let recent_open = self.menu.map(|(m, _)| m) == Some(Menu::Recent);
+        let recent_button = |flat: bool| {
+            Button::new("fw-recent")
+                .icon("document-open-recent")
+                // No hint over the open menu.
+                .when(!recent_open, |b| b.tooltip(tr("Recent Firmware")))
+                .toggled(recent_open)
+                .disabled(busy)
+                .when(flat, |b| b.flat())
+                .on_click(cx.listener(|this, e, _, cx| this.open_menu(Menu::Recent, e, cx)))
+        };
         let firmware = match &self.firmware {
             None => fw_box
                 .border_dashed()
@@ -1293,6 +1331,7 @@ impl TuxWlink {
                         .label(tr("Open…"))
                         .on_click(cx.listener(|this, _, _, cx| this.open_firmware(cx))),
                 )
+                .when(recent_offered, |d| d.child(recent_button(false)))
                 .into_any_element(),
             Some(fw) => {
                 let size = worker::human_bytes(fw.total_bytes);
@@ -1327,6 +1366,7 @@ impl TuxWlink {
                             .disabled(busy)
                             .on_click(cx.listener(|this, _, _, cx| this.open_firmware(cx))),
                     )
+                    .when(recent_offered, |d| d.child(recent_button(true)))
                     .child(
                         Button::new("fw-clear")
                             .icon("window-close")
@@ -1785,6 +1825,16 @@ impl TuxWlink {
         [tr("Reset"), tr("Unlock…"), tr("Lock…"), tr("Erase…")]
     }
 
+    /// Which of Unlock and Lock the maintenance row offers: only the one
+    /// that changes the detected chip, both while its state is unknown.
+    fn protection_buttons(&self) -> (bool, bool) {
+        match self.target.as_ref().and_then(|t| t.read_protected) {
+            Some(true) => (true, false),
+            Some(false) => (false, true),
+            None => (true, true),
+        }
+    }
+
     /// How many maintenance buttons lose their label (0–4, in the order of
     /// `maintenance_labels`, Unlock and Lock together) so that the row fits
     /// the window: longer translations need more room than English.
@@ -1792,8 +1842,11 @@ impl TuxWlink {
         let measure =
             |text: &str, size: f32, weight: FontWeight| text_width(window, cx, text, size, weight);
         let available = card_width(window);
-        // Row padding and four gaps.
-        let fixed = 24. + 4. * 6.;
+        let (unlock, lock) = self.protection_buttons();
+        let shown = [true, unlock, lock, true];
+        let buttons = shown.iter().filter(|&&s| s).count();
+        // Row padding and the gaps between the buttons and the spacer.
+        let fixed = 24. + buttons as f32 * 6.;
         // Icon 14 + gap 5 + padding 2×10 around a label; 28 without one.
         let labelled: Vec<f32> = Self::maintenance_labels()
             .iter()
@@ -1807,6 +1860,7 @@ impl TuxWlink {
             };
             fixed
                 + (0..4)
+                    .filter(|&i| shown[i])
                     .map(|i| if icon_only(i) { 28. } else { labelled[i] })
                     .sum::<f32>()
         };
@@ -1855,6 +1909,7 @@ impl TuxWlink {
         let ready = connected && self.target.is_some();
         let usable = ready && !self.is_busy();
         let [reset_l, unlock_l, lock_l, erase_l] = Self::maintenance_labels();
+        let (unlock, lock) = self.protection_buttons();
         // Without its label a button names its action on hover.
         let label = |b: Button, text: &'static str, hint: &'static str, keep: bool| {
             if keep { b.label(text) } else { b.tooltip(hint) }
@@ -1877,29 +1932,35 @@ impl TuxWlink {
                         this.with_conn(cx, |c| (Job::Reset(c), JobKind::Reset, tr("Resetting")))
                     })),
             )
-            .child(
-                Button::new("mt-unprotect")
-                    .shrink()
-                    .icon("unlock")
-                    .map(|b| label(b, unlock_l, tr("Remove read protection"), icons < 2))
-                    .disabled(!usable)
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.dialog = Some(Dialog::Confirm(Confirm::Unprotect));
-                        cx.notify();
-                    })),
-            )
-            .child(
-                Button::new("mt-protect-btn")
-                    .shrink()
-                    .icon("lock")
-                    .map(|b| label(b, lock_l, tr("Enable read protection"), icons < 2))
-                    .loading(kind == Some(JobKind::Protect))
-                    .disabled(!usable)
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.dialog = Some(Dialog::Confirm(Confirm::Protect));
-                        cx.notify();
-                    })),
-            )
+            .when(unlock, |row| {
+                row.child(
+                    Button::new("mt-unprotect")
+                        .shrink()
+                        .icon("unlock")
+                        .map(|b| label(b, unlock_l, tr("Remove read protection"), icons < 2))
+                        // With both shown, Lock carries the spinner.
+                        .loading(!lock && kind == Some(JobKind::Protect))
+                        .disabled(!usable)
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.dialog = Some(Dialog::Confirm(Confirm::Unprotect));
+                            cx.notify();
+                        })),
+                )
+            })
+            .when(lock, |row| {
+                row.child(
+                    Button::new("mt-protect-btn")
+                        .shrink()
+                        .icon("lock")
+                        .map(|b| label(b, lock_l, tr("Enable read protection"), icons < 2))
+                        .loading(kind == Some(JobKind::Protect))
+                        .disabled(!usable)
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.dialog = Some(Dialog::Confirm(Confirm::Protect));
+                            cx.notify();
+                        })),
+                )
+            })
             .child(div().flex_1())
             .child(
                 Button::new("mt-erase-btn")
@@ -2457,6 +2518,37 @@ impl TuxWlink {
                     ));
                 }
             }
+            Menu::Recent => {
+                let current = self.firmware.as_ref().map(|f| f.path.clone());
+                for (i, path) in self.recent.iter().enumerate() {
+                    let name = path
+                        .file_name()
+                        .map(|n| n.to_string_lossy().into_owned())
+                        .unwrap_or_default();
+                    let folder = path.parent().map(short_folder).unwrap_or_default();
+                    let path = path.clone();
+                    items.push(item(
+                        ("m-recent", i),
+                        name,
+                        Some(folder),
+                        current.as_ref() == Some(&path),
+                        Box::new(move |this, cx| this.load_firmware(path.clone(), cx)),
+                        cx,
+                    ));
+                }
+                items.push(separator());
+                items.push(item(
+                    ("m-recent-clear", 0),
+                    tr("Clear List").into(),
+                    None,
+                    false,
+                    Box::new(|this, _| {
+                        this.recent.clear();
+                        crate::state::set_recent_firmware(&[]);
+                    }),
+                    cx,
+                ));
+            }
             Menu::Main => {
                 items.push(item(
                     ("m-main", 0),
@@ -2542,6 +2634,7 @@ impl TuxWlink {
             Menu::Main => 260.,
             Menu::FlashOptions => 300.,
             Menu::Probe => 300.,
+            Menu::Recent => 320.,
             Menu::Language => 170.,
             _ => 230.,
         };
@@ -2859,14 +2952,10 @@ impl TuxWlink {
         let own = crate::udev::rule_installed();
         let covering = crate::udev::covering_file();
         let (state, file) = match (&covering, own) {
-            (Some(path), true)
-                if path.as_path() == std::path::Path::new(crate::udev::RULE_FILE) =>
-            {
-                (
-                    tr("USB access rule: installed"),
-                    crate::udev::RULE_FILE.to_string(),
-                )
-            }
+            (Some(path), true) if path.as_path() == Path::new(crate::udev::RULE_FILE) => (
+                tr("USB access rule: installed"),
+                crate::udev::RULE_FILE.to_string(),
+            ),
             (Some(path), _) => (
                 tr("USB access granted by another rule"),
                 path.display().to_string(),
@@ -3256,5 +3345,24 @@ mod tests {
         assert_eq!(start + len, 198.);
         // Very long content keeps a grabbable minimum length.
         assert_eq!(thumb_geometry(200., 100_000., 0.).unwrap().1, 24.);
+    }
+}
+
+/// A folder for a menu subtitle: the home folder as `~`, a long path cut
+/// at the front so that its end (the nearest folders) stays readable.
+fn short_folder(folder: &Path) -> String {
+    let home = std::env::var_os("HOME").map(PathBuf::from);
+    let text = match home.as_deref().and_then(|h| folder.strip_prefix(h).ok()) {
+        Some(rest) if rest.as_os_str().is_empty() => "~".to_string(),
+        Some(rest) => format!("~/{}", rest.display()),
+        None => folder.display().to_string(),
+    };
+    const MAX: usize = 44;
+    let count = text.chars().count();
+    if count <= MAX {
+        text
+    } else {
+        let tail: String = text.chars().skip(count - (MAX - 1)).collect();
+        format!("…{tail}")
     }
 }

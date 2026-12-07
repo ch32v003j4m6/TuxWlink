@@ -909,3 +909,12 @@ ZH:>无法保存设置：{}
 
 EN:>Cannot read {}
 ZH:>无法读取 {}
+
+EN:>Recent Firmware
+ZH:>最近的固件
+
+EN:>Clear List
+ZH:>清空列表
+
+EN:>Cannot save the recent firmware list: {}
+ZH:>无法保存最近的固件列表：{}

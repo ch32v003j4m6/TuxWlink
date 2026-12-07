@@ -909,3 +909,12 @@ RU:>Не удалось сохранить настройки: {}
 
 EN:>Cannot read {}
 RU:>Не удалось прочитать {}
+
+EN:>Recent Firmware
+RU:>Недавние прошивки
+
+EN:>Clear List
+RU:>Очистить список
+
+EN:>Cannot save the recent firmware list: {}
+RU:>Не удалось сохранить список недавних прошивок: {}

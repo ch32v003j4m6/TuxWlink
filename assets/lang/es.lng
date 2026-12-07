@@ -909,3 +909,12 @@ ES:>No se pueden guardar los ajustes: {}
 
 EN:>Cannot read {}
 ES:>No se puede leer {}
+
+EN:>Recent Firmware
+ES:>Firmware recientes
+
+EN:>Clear List
+ES:>Vaciar la lista
+
+EN:>Cannot save the recent firmware list: {}
+ES:>No se puede guardar la lista de firmware recientes: {}

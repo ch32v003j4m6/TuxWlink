@@ -22,6 +22,7 @@ const ICONS: &[&str] = &[
     "icons/emblem-system.svg",
     "icons/flash.svg",
     "icons/folder-open.svg",
+    "icons/document-open-recent.svg",
     "icons/go-next.svg",
     "icons/help-about.svg",
     "icons/lock.svg",
@@ -58,6 +59,9 @@ impl AssetSource for Assets {
             "icons/emblem-system.svg" => include_bytes!("../assets/icons/emblem-system.svg"),
             "icons/flash.svg" => include_bytes!("../assets/icons/flash.svg"),
             "icons/folder-open.svg" => include_bytes!("../assets/icons/folder-open.svg"),
+            "icons/document-open-recent.svg" => {
+                include_bytes!("../assets/icons/document-open-recent.svg")
+            }
             "icons/go-next.svg" => include_bytes!("../assets/icons/go-next.svg"),
             "icons/help-about.svg" => include_bytes!("../assets/icons/help-about.svg"),
             "icons/lock.svg" => include_bytes!("../assets/icons/lock.svg"),

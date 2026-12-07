@@ -909,3 +909,12 @@ DE:>Einstellungen können nicht gespeichert werden: {}
 
 EN:>Cannot read {}
 DE:>{} kann nicht gelesen werden
+
+EN:>Recent Firmware
+DE:>Zuletzt geöffnete Firmware
+
+EN:>Clear List
+DE:>Liste leeren
+
+EN:>Cannot save the recent firmware list: {}
+DE:>Die Liste der zuletzt geöffneten Firmware kann nicht gespeichert werden: {}

@@ -225,6 +225,7 @@ fn run(job: Job) -> Result<String> {
                 sess.unprotect_flash()
             };
             finish_session(&mut sess, true, res.map_err(Into::into))?;
+            emit(AppEvent::Protection(protect));
             Ok(if protect {
                 tr("Flash read-protected").into()
             } else {
@@ -513,6 +514,7 @@ fn flash_in_session(sess: &mut ProbeSession, fw: Firmware, opts: &FlashOptions) 
     if opts.erase {
         step(tr("Erasing flash"), done);
         sess.erase_flash()?;
+        emit(AppEvent::Protection(false));
         done += 0.1;
     }
 
@@ -595,6 +597,7 @@ fn flash_in_session(sess: &mut ProbeSession, fw: Firmware, opts: &FlashOptions) 
         }
         step(tr("Protecting flash"), 0.9);
         sess.protect_flash()?;
+        emit(AppEvent::Protection(true));
     }
 
     if opts.run {
@@ -949,6 +952,8 @@ fn erase(conn: Conn, method: EraseMethod) -> Result<String> {
             step(tr("Erasing flash"), 0.5);
             let res = sess.erase_flash().map_err(Into::into);
             finish_session(&mut sess, true, res)?;
+            // Erasing a protected chip removes the protection first.
+            emit(AppEvent::Protection(false));
         }
         EraseMethod::PowerOff | EraseMethod::PinRst => {
             let chip = conn

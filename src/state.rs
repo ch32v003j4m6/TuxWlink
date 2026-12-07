@@ -12,6 +12,10 @@ use std::{
 const LAST_FOLDER: &str = "last-folder";
 /// Interface language code (`en`, `ru` …).
 const LANGUAGE: &str = "language";
+/// Firmware files opened lately, one path per line, the newest first.
+const RECENT: &str = "recent-firmware";
+/// How many recent firmware files are kept.
+pub const RECENT_MAX: usize = 10;
 
 fn state_dir() -> Option<PathBuf> {
     let base = std::env::var_os("XDG_STATE_HOME")
@@ -46,6 +50,53 @@ pub fn set_last_folder(folder: &Path) {
 fn set_last_folder_in(dir: &Path, folder: &Path) -> std::io::Result<()> {
     fs::create_dir_all(dir)?;
     fs::write(dir.join(LAST_FOLDER), folder.as_os_str().as_bytes())
+}
+
+/// Firmware files opened lately that still exist, the newest first.
+pub fn recent_firmware() -> Vec<PathBuf> {
+    state_dir().map(|d| recent_in(&d)).unwrap_or_default()
+}
+
+fn recent_in(dir: &Path) -> Vec<PathBuf> {
+    let raw = fs::read(dir.join(RECENT)).unwrap_or_default();
+    raw.split(|&b| b == b'\n')
+        .filter(|l| !l.is_empty())
+        .map(|l| PathBuf::from(std::ffi::OsStr::from_bytes(l)))
+        .filter(|p| p.is_file())
+        .take(RECENT_MAX)
+        .collect()
+}
+
+/// `list` with `path` put first (once), at most `RECENT_MAX` entries.
+pub fn with_recent(list: &[PathBuf], path: &Path) -> Vec<PathBuf> {
+    std::iter::once(path.to_path_buf())
+        .chain(list.iter().filter(|p| p.as_path() != path).cloned())
+        .take(RECENT_MAX)
+        .collect()
+}
+
+/// Saves the list of recent firmware files.
+pub fn set_recent_firmware(list: &[PathBuf]) {
+    let result = state_dir()
+        .ok_or_else(|| std::io::Error::other("neither XDG_STATE_HOME nor HOME is set"))
+        .and_then(|dir| set_recent_in(&dir, list));
+    if let Err(e) = result {
+        log::debug!(target: "tuxwlink", "{}", tf("Cannot save the recent firmware list: {}", &[&e]));
+    }
+}
+
+fn set_recent_in(dir: &Path, list: &[PathBuf]) -> std::io::Result<()> {
+    fs::create_dir_all(dir)?;
+    let mut text = Vec::new();
+    // A path with a line break in it cannot be stored one per line.
+    for path in list
+        .iter()
+        .filter(|p| !p.as_os_str().as_bytes().contains(&b'\n'))
+    {
+        text.extend_from_slice(path.as_os_str().as_bytes());
+        text.push(b'\n');
+    }
+    fs::write(dir.join(RECENT), text)
 }
 
 /// The language chosen in the header bar, if one was.
@@ -136,6 +187,36 @@ mod tests {
         // A folder that has since been removed is not offered.
         fs::remove_dir_all(&fw).unwrap();
         assert_eq!(last_folder_in(&dir.join("state")), None);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn keeps_recent_firmware_newest_first() {
+        let dir = std::env::temp_dir().join(format!("tuxwlink-recent-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let state = dir.join("state");
+        assert!(recent_in(&state).is_empty());
+
+        let files: Vec<PathBuf> = (0..RECENT_MAX + 2)
+            .map(|i| dir.join(format!("fw {i}.hex")))
+            .collect();
+        fs::create_dir_all(&dir).unwrap();
+        let mut list = Vec::new();
+        for f in &files {
+            fs::write(f, b"").unwrap();
+            list = with_recent(&list, f);
+        }
+        // Opening one again moves it to the top instead of adding it twice.
+        list = with_recent(&list, &files[RECENT_MAX + 1 - 3]);
+        set_recent_in(&state, &list).unwrap();
+        let read = recent_in(&state);
+        assert_eq!(read.len(), RECENT_MAX);
+        assert_eq!(read[0], files[RECENT_MAX - 2]);
+        assert_eq!(read[1], files[RECENT_MAX + 1]);
+
+        // A file that has since been removed is not offered.
+        fs::remove_file(&files[RECENT_MAX + 1]).unwrap();
+        assert_eq!(recent_in(&state).len(), RECENT_MAX - 1);
         let _ = fs::remove_dir_all(&dir);
     }
 }

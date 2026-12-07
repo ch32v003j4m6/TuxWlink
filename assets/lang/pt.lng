@@ -909,3 +909,12 @@ PT:>Não é possível salvar as configurações: {}
 
 EN:>Cannot read {}
 PT:>Não é possível ler {}
+
+EN:>Recent Firmware
+PT:>Firmwares recentes
+
+EN:>Clear List
+PT:>Limpar lista
+
+EN:>Cannot save the recent firmware list: {}
+PT:>Não é possível salvar a lista de firmwares recentes: {}
