@@ -1,6 +1,6 @@
 [package]
 name = "tuxwlink"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 description = "GNOME-style GUI for wlink (WCH-Link flasher for CH32/CH5xx RISC-V MCUs), built with GPUI"
 license = "Apache-2.0"
