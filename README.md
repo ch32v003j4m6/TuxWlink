@@ -6,7 +6,7 @@ RISC-V MCUs (CH32V003/V103/V20x/V30x, CH32X035, CH32L103, CH5xx …).
 Written in Rust with [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui).
 **Wayland only.**
 
-![TuxWLink: a CH32V003 flashed and read-protected in automatic mode](img/app.png)
+<img src="img/app.png" width="600" alt="TuxWLink: a CH32V003 flashed and read-protected in automatic mode">
 
 ## Features
 
