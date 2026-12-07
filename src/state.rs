@@ -1,6 +1,7 @@
 //! Small bits of state kept between runs, under `$XDG_STATE_HOME/tuxwlink`
 //! (default `~/.local/state/tuxwlink`).
 
+use crate::i18n::tf;
 use std::{
     fs,
     os::unix::ffi::OsStrExt as _,
@@ -38,7 +39,7 @@ pub fn set_last_folder(folder: &Path) {
         .ok_or_else(|| std::io::Error::other("neither XDG_STATE_HOME nor HOME is set"))
         .and_then(|dir| set_last_folder_in(&dir, folder));
     if let Err(e) = result {
-        log::debug!(target: "tuxwlink", "Cannot save the firmware folder: {e}");
+        log::debug!(target: "tuxwlink", "{}", tf("Cannot save the firmware folder: {}", &[&e]));
     }
 }
 
@@ -62,12 +63,63 @@ pub fn set_language(code: &str) {
             fs::write(dir.join(LANGUAGE), code)
         });
     if let Err(e) = result {
-        log::debug!(target: "tuxwlink", "Cannot save the language: {e}");
+        log::debug!(target: "tuxwlink", "{}", tf("Cannot save the language: {}", &[&e]));
     }
+}
+
+/// Flash and automatic-flashing options: `key=value` lines.
+const SETTINGS: &str = "settings";
+
+/// The saved options (empty at the first start).
+pub fn settings() -> std::collections::HashMap<String, String> {
+    state_dir()
+        .and_then(|dir| fs::read_to_string(dir.join(SETTINGS)).ok())
+        .map(|text| parse_settings(&text))
+        .unwrap_or_default()
+}
+
+fn parse_settings(text: &str) -> std::collections::HashMap<String, String> {
+    text.lines()
+        .filter_map(|l| l.split_once('='))
+        .map(|(k, v)| (k.trim().to_string(), v.trim().to_string()))
+        .collect()
+}
+
+/// Saves the options, sorted by key.
+pub fn set_settings(values: &[(&str, String)]) {
+    let mut lines: Vec<String> = values.iter().map(|(k, v)| format!("{k}={v}\n")).collect();
+    lines.sort();
+    let result = state_dir()
+        .ok_or_else(|| std::io::Error::other("neither XDG_STATE_HOME nor HOME is set"))
+        .and_then(|dir| {
+            fs::create_dir_all(&dir)?;
+            fs::write(dir.join(SETTINGS), lines.concat())
+        });
+    if let Err(e) = result {
+        log::debug!(target: "tuxwlink", "{}", tf("Cannot save the settings: {}", &[&e]));
+    }
+}
+
+/// Where automatic flashing writes its CSV reports:
+/// `$XDG_DATA_HOME/tuxwlink/reports` (default `~/.local/share/...`).
+pub fn reports_dir() -> Option<PathBuf> {
+    let base = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".local/share")))?;
+    Some(base.join("tuxwlink").join("reports"))
 }
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn parses_settings_lines() {
+        let s = super::parse_settings("verify=true\nauto_settle_ms = 500\njunk\n");
+        assert_eq!(s.get("verify").map(String::as_str), Some("true"));
+        assert_eq!(s.get("auto_settle_ms").map(String::as_str), Some("500"));
+        assert_eq!(s.len(), 2);
+    }
+
     use super::*;
 
     #[test]

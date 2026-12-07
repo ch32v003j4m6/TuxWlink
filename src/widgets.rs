@@ -68,6 +68,7 @@ pub struct Button {
     loading: bool,
     wide: bool,
     shrink: bool,
+    tooltip: Option<SharedString>,
     on_click: Option<ClickHandler>,
 }
 
@@ -85,6 +86,7 @@ impl Button {
             loading: false,
             wide: false,
             shrink: false,
+            tooltip: None,
             on_click: None,
         }
     }
@@ -97,6 +99,11 @@ impl Button {
     /// icon stays (rows of buttons in long translations).
     pub fn shrink(mut self) -> Self {
         self.shrink = true;
+        self
+    }
+    /// Text shown on hover: for buttons with only an icon.
+    pub fn tooltip(mut self, text: impl Into<SharedString>) -> Self {
+        self.tooltip = Some(text.into());
         self
     }
     pub fn label(mut self, label: impl Into<SharedString>) -> Self {
@@ -196,8 +203,12 @@ impl RenderOnce for Button {
         };
         let icon_color = fg;
 
+        let tooltip = self.tooltip;
         let mut el = div()
             .id(self.id)
+            .when_some(tooltip, |d, text| {
+                d.tooltip(move |_, cx| cx.new(|_| Tooltip(text.clone())).into())
+            })
             .flex()
             .flex_none()
             .items_center()
@@ -491,6 +502,26 @@ pub fn progress_bar(cx: &App, fraction: f32, active: bool) -> impl IntoElement {
 }
 
 /// Shadow used for popovers and dialogs.
+/// Hover text of a button (`Button::tooltip`).
+pub struct Tooltip(SharedString);
+
+impl Render for Tooltip {
+    fn render(&mut self, _: &mut Window, cx: &mut gpui::Context<Self>) -> impl IntoElement {
+        let t = theme(cx);
+        div()
+            .px(px(8.))
+            .py(px(4.))
+            .rounded(px(6.))
+            .bg(t.popover_bg)
+            .border_1()
+            .border_color(t.border)
+            .shadow(popover_shadow(t))
+            .text_size(px(12.5))
+            .text_color(t.fg)
+            .child(self.0.clone())
+    }
+}
+
 pub fn popover_shadow(t: &Theme) -> Vec<gpui::BoxShadow> {
     vec![
         gpui::BoxShadow {
@@ -510,38 +541,4 @@ pub fn popover_shadow(t: &Theme) -> Vec<gpui::BoxShadow> {
 
 pub fn any(el: impl IntoElement) -> AnyElement {
     el.into_any_element()
-}
-
-/// Compact read-only "key — value" row.
-pub fn prop(
-    cx: &App,
-    id: impl Into<ElementId>,
-    key: impl Into<SharedString>,
-    value: impl Into<SharedString>,
-    mono: bool,
-    suffix: Option<AnyElement>,
-) -> impl IntoElement {
-    let t = theme(cx);
-    div()
-        .id(id)
-        .flex()
-        .items_center()
-        .gap(px(12.))
-        .min_h(px(32.))
-        .px(px(12.))
-        .py(px(2.))
-        .child(div().flex_none().text_color(t.fg_dim).child(key.into()))
-        .child(
-            div()
-                .flex_1()
-                .min_w_0()
-                .flex()
-                .justify_end()
-                .text_color(t.fg)
-                .when(mono, |d| {
-                    d.font_family(t.mono_font.clone()).text_size(px(12.5))
-                })
-                .child(div().truncate().child(value.into())),
-        )
-        .children(suffix)
 }

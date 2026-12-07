@@ -97,9 +97,6 @@ PT:>Instalar regras…
 EN:>Installing udev rules
 PT:>Instalando regras udev
 
-EN:>Detect Again
-PT:>Detectar novamente
-
 EN:>Detect
 PT:>Detectar
 
@@ -112,23 +109,11 @@ PT:>Ainda não detectado
 EN:>Wire SWDIO/SWCLK (or SDI) and press Detect
 PT:>Ligue SWDIO/SWCLK (ou SDI) ao chip
 
-EN:>Chip
-PT:>Chip
-
-EN:>Chip ID
-PT:>ID do chip
-
-EN:>Flash size
-PT:>Tamanho da flash
-
 EN:>Unique ID copied
 PT:>ID único copiado
 
 EN:>Protected
 PT:>Protegido
-
-EN:>Off
-PT:>Desativada
 
 EN:>Power cycle
 PT:>Ciclo de energia
@@ -204,12 +189,6 @@ PT:>Modo DAP
 
 EN:>Search Again
 PT:>Procurar novamente
-
-EN:>Auto-detect
-PT:>Detecção automática
-
-EN:>Use whatever the target reports
-PT:>O que o chip informar
 
 EN:>Open Firmware…
 PT:>Abrir firmware…
@@ -322,9 +301,6 @@ PT:>{} programadores encontrados
 EN:>Attaching target
 PT:>Conectando ao chip
 
-EN:>Detected {}
-PT:>{} detectado
-
 EN:>{} does not support flash protection
 PT:>{} não suporta proteção da flash
 
@@ -409,9 +385,6 @@ PT:>Saída SDI ativada: abra a porta serial do WCH-Link para lê-la
 EN:>Flashed {} successfully
 PT:>{} gravados com sucesso
 
-EN:>Choose the chip family (or detect it) before a special erase
-PT:>Escolha a família do chip (ou detecte-a) antes de um apagamento especial
-
 EN:>Opening probe
 PT:>Abrindo o programador
 
@@ -438,12 +411,6 @@ PT:>O programador está no modo DAP. Mude-o para o modo RV no menu do programado
 
 EN:>This WCH-Link model cannot program {}. A WCH-LinkE is needed.
 PT:>Este modelo de WCH-Link não consegue programar {}. É preciso um WCH-LinkE.
-
-EN:>Unknown chip family ({}). Pick the chip family manually from the chip menu.
-PT:>Família de chip desconhecida ({}). Escolha-a manualmente no menu do chip.
-
-EN:>{} is selected but a {} is connected. Choose Auto-detect or {}.
-PT:>{} está selecionado, mas há um {} conectado. Escolha Detecção automática ou {}.
 
 EN:>The probe stopped responding. Replug it and try again.
 PT:>O programador parou de responder. Reconecte-o e tente novamente.
@@ -490,8 +457,455 @@ PT:>Requer a linha nRST conectada
 EN:>Probe
 PT:>Programador
 
-EN:>TuxWLink {} started
-PT:>TuxWLink {} iniciado
-
 EN:>Raw binary
 PT:>Binário bruto
+
+EN:>No udev rule gives access to: {}
+PT:>Nenhuma regra udev dá acesso a: {}
+
+EN:>Removing the udev rule
+PT:>Removendo a regra udev
+
+EN:>Install USB access rule…
+PT:>Instalar regra de acesso USB…
+
+EN:>Remove USB access rule…
+PT:>Remover regra de acesso USB…
+
+EN:>USB access rule: installed
+PT:>Regra de acesso USB: instalada
+
+EN:>USB access granted by another rule
+PT:>Acesso USB concedido por outra regra
+
+EN:>USB access rule: incomplete
+PT:>Regra de acesso USB: incompleta
+
+EN:>USB access rule: not installed
+PT:>Regra de acesso USB: não instalada
+
+EN:>Remove the USB Access Rule?
+PT:>Remover a regra de acesso USB?
+
+EN:>The rule file will be deleted. Then only root can open the probe. The system asks for the administrator password.
+PT:>O arquivo de regras será apagado. Depois, só o root poderá abrir o programador. O sistema pedirá a senha de administrador.
+
+EN:>Remove
+PT:>Remover
+
+EN:>USB Access Is Not Set Up
+PT:>O acesso USB não está configurado
+
+EN:>No udev rule gives this user access to:
+PT:>Nenhuma regra udev dá a este usuário acesso a:
+
+EN:>Without it the probe cannot be opened. Install the rule {}? The system asks for the administrator password.
+PT:>Sem ela o programador não pode ser aberto. Instalar a regra {}? O sistema pedirá a senha de administrador.
+
+EN:>Not Now
+PT:>Agora não
+
+EN:>Install
+PT:>Instalar
+
+EN:>The udev Rule Was Not Removed
+PT:>A regra udev não foi removida
+
+EN:>The udev Rule Was Not Installed
+PT:>A regra udev não foi instalada
+
+EN:>Remove it in a terminal with these commands:
+PT:>Remova-a em um terminal com estes comandos:
+
+EN:>Install it in a terminal with these commands:
+PT:>Instale-a em um terminal com estes comandos:
+
+EN:>Copy Commands
+PT:>Copiar comandos
+
+EN:>udev rule removed
+PT:>Regra udev removida
+
+EN:>WCH-Link, {} mode ({})
+PT:>WCH-Link, modo {} ({})
+
+EN:>{} was not written
+PT:>{} não foi gravado
+
+EN:>{} was not deleted
+PT:>{} não foi apagado
+
+EN:>Waiting for a chip…
+PT:>Aguardando um chip…
+
+EN:>Stopping…
+PT:>Parando…
+
+EN:>Replace the chip
+PT:>Troque o chip
+
+EN:>Stop
+PT:>Parar
+
+EN:>Enable read protection
+PT:>Ativar proteção de leitura
+
+EN:>Closes debug access; Verify runs before it
+PT:>Fecha o acesso de depuração; a verificação ocorre antes
+
+EN:>Automatic flashing
+PT:>Gravação automática
+
+EN:>Re-flash protected chips
+PT:>Regravar chips protegidos
+
+EN:>Erases them first; otherwise they are skipped
+PT:>Apaga-os primeiro; senão são ignorados
+
+EN:>Sound signals
+PT:>Sinais sonoros
+
+EN:>After every chip: done or error
+PT:>Após cada chip: pronto ou erro
+
+EN:>Save a report
+PT:>Salvar um relatório
+
+EN:>CSV: time, chip, UID, firmware, result
+PT:>CSV: hora, chip, UID, firmware, resultado
+
+EN:>Open Report Folder
+PT:>Abrir pasta de relatórios
+
+EN:>Automatic flashing results (CSV)
+PT:>Resultados da gravação automática (CSV)
+
+EN:>{} s
+PT:>{} s
+
+EN:>Connect delay
+PT:>Atraso de conexão
+
+EN:>A chip must answer this long before it is flashed
+PT:>Tempo que o chip deve responder antes de ser gravado
+
+EN:>Reset after protection failed ({}): power the chip again to start it
+PT:>A reinicialização após a proteção falhou ({}): religue o chip para iniciá-lo
+
+EN:>Flashed {} and protected
+PT:>{} gravados e protegidos
+
+EN:>Report: {}
+PT:>Relatório: {}
+
+EN:>Cannot write the report {}: {}
+PT:>Não é possível gravar o relatório {}: {}
+
+EN:>Auto flashing {} (CRC32 {}): connect a chip
+PT:>Gravação automática de {} (CRC32 {}): conecte um chip
+
+EN:>Done — replace the chip
+PT:>Pronto — troque o chip
+
+EN:>Skipped — replace the chip
+PT:>Ignorado — troque o chip
+
+EN:>Failed — replace the chip
+PT:>Falhou — troque o chip
+
+EN:>Auto flashing stopped: {} flashed, {} failed, {} skipped
+PT:>Gravação automática parada: {} gravados, {} falharam, {} ignorados
+
+EN:>Unknown chip
+PT:>Chip desconhecido
+
+EN:>already protected, not flashed
+PT:>já protegido, não gravado
+
+EN:>Only chips like the first one
+PT:>Só chips como o primeiro
+
+EN:>The first flashed chip sets the model of the batch
+PT:>O primeiro chip gravado define o modelo do lote
+
+EN:>Batch: {}
+PT:>Lote: {}
+
+EN:>Batch: {}. Chips of another model will not be flashed
+PT:>Lote: {}. Chips de outro modelo não serão gravados
+
+EN:>not flashed: the batch is {}
+PT:>não gravado: o lote é {}
+
+EN:>Detect the chip before a special erase
+PT:>Detecte o chip antes de um apagamento especial
+
+EN:>Unknown chip family ({}): this version of TuxWLink does not support it.
+PT:>Família de chip desconhecida ({}): esta versão do TuxWLink não a suporta.
+
+EN:>{} was expected, but a {} is connected.
+PT:>Era esperado {}, mas um {} está conectado.
+
+EN:>Not protected
+PT:>Sem proteção
+
+EN:>read protection on
+PT:>proteção de leitura ativada
+
+EN:>read protection off
+PT:>proteção de leitura desativada
+
+EN:>Detected {}: {}
+PT:>Detectado {}: {}
+
+EN:>Main Menu
+PT:>Menu principal
+
+EN:>Remove the firmware file
+PT:>Remover o arquivo de firmware
+
+EN:>Flash Options
+PT:>Opções de gravação
+
+EN:>Copy UID
+PT:>Copiar UID
+
+EN:>Copy Log
+PT:>Copiar registro
+
+EN:>Clear Log
+PT:>Limpar registro
+
+EN:>Reset the chip
+PT:>Reiniciar o chip
+
+EN:>Remove read protection
+PT:>Remover a proteção de leitura
+
+EN:>Erase the flash
+PT:>Apagar a flash
+
+EN:>No answer from the chip, retrying…
+PT:>O chip não responde, tentando de novo…
+
+EN:>yes
+PT:>sim
+
+EN:>no
+PT:>não
+
+EN:>Connected to {}
+PT:>Conectado a {}
+
+EN:>Switch mode for WCH-LinkRV
+PT:>Trocando o modo do WCH-LinkRV
+
+EN:>Cannot switch mode for WCH-LinkRV: not supported
+PT:>Não é possível trocar o modo do WCH-LinkRV: não suportado
+
+EN:>Switch mode WCH-LinkDAP {}
+PT:>Troca para o modo WCH-LinkDAP {}
+
+EN:>Enable 3.3V Output
+PT:>Saída de 3,3 V ligada
+
+EN:>Disable 3.3V Output
+PT:>Saída de 3,3 V desligada
+
+EN:>Enable 5V Output
+PT:>Saída de 5 V ligada
+
+EN:>Disable 5V Output
+PT:>Saída de 5 V desligada
+
+EN:>read data ep {} bytes
+PT:>O endpoint de dados leu {} bytes
+
+EN:>Read {} as {} format
+PT:>Lendo {} no formato {}
+
+EN:>ELF target architecture: {}
+PT:>Arquitetura de destino do ELF: {}
+
+EN:>ELF file carries no RISC-V arch attribute
+PT:>O arquivo ELF não tem atributo de arquitetura RISC-V
+
+EN:>Failed to read ELF attributes: {}
+PT:>Não foi possível ler os atributos ELF: {}
+
+EN:>Merge firmware sections with gap: {}
+PT:>Unindo seções do firmware com lacuna: {}
+
+EN:>found {} sections
+PT:>{} seções encontradas
+
+EN:>The debug interface has been opened, there is a risk of code leakage.
+PT:>A interface de depuração foi aberta: o código pode ser lido.
+
+EN:>Please ensure that the debug interface has been closed before leaving factory!
+PT:>Feche a interface de depuração antes de o aparelho sair da fábrica!
+
+EN:>Failed to open USB device: {}
+PT:>Não foi possível abrir o dispositivo USB: {}
+
+EN:>It's likely the udev rules are not installed properly. Please refer to README.md for more details.
+PT:>Provavelmente as regras udev não estão instaladas corretamente.
+
+EN:>dmi_read: busy, retrying
+PT:>dmi_read: ocupado, tentando de novo
+
+EN:>Not halt, try send
+PT:>Não parado, reenviando a ordem de parada
+
+EN:>Resume fails
+PT:>Falha ao retomar
+
+EN:>Already running, nop
+PT:>Já está em execução
+
+EN:>Resumed
+PT:>Retomado
+
+EN:>Current WCH-Link variant doesn't support the choosen MCU, please use WCH-LinkE!
+PT:>Este modelo de WCH-Link não suporta o microcontrolador escolhido: use um WCH-LinkE!
+
+EN:>CH32V205 requires WCH-Link firmware v3.6 or later, current is v{}. The chip may be misdetected as CH32V20X. Please update the probe firmware.
+PT:>O CH32V205 requer firmware WCH-Link v3.6 ou posterior; o atual é v{}. O chip pode ser detectado como CH32V20X. Atualize o firmware do programador.
+
+EN:>CH32V205 requires WCH-Link firmware v3.6 or later, current is v{}. Detection and flashing may misbehave. Please update the probe firmware.
+PT:>O CH32V205 requer firmware WCH-Link v3.6 ou posterior; o atual é v{}. A detecção e a gravação podem falhar. Atualize o firmware do programador.
+
+EN:>Attached chip type ({}) does not match expected chip type ({})
+PT:>O tipo de chip conectado ({}) não corresponde ao esperado ({})
+
+EN:>Attached chip: {}
+PT:>Chip conectado: {}
+
+EN:>Detach also failed: {}
+PT:>A desconexão também falhou: {}
+
+EN:>Chip ESIG: {}
+PT:>ESIG do chip: {}
+
+EN:>Flash protected: {}
+PT:>Flash protegida: {}
+
+EN:>Read protected: {}
+PT:>Proteção de leitura: {}
+
+EN:>Flash is protected, debug access is not available
+PT:>A flash está protegida: sem acesso de depuração
+
+EN:>Flash is write protected!
+PT:>A flash está protegida contra gravação!
+
+EN:>try to unprotect...
+PT:>Tentando remover a proteção…
+
+EN:>Flash already protected
+PT:>A flash já está protegida
+
+EN:>Flash is protected, unprotecting...
+PT:>A flash está protegida, removendo a proteção…
+
+EN:>Flash is write protected, unprotecting...
+PT:>A flash está protegida contra gravação, removendo a proteção…
+
+EN:>Unknown flash write protect status: {}
+PT:>Estado desconhecido da proteção contra gravação: {}
+
+EN:>Unknown flash protect status: {}
+PT:>Estado desconhecido da proteção da flash: {}
+
+EN:>A9 BD F9 F3 sequence detected!
+PT:>Sequência A9 BD F9 F3 detectada!
+
+EN:>If the chip is just put into debug mode, you should flash the new firmware to the chip first
+PT:>Se o chip acabou de entrar no modo de depuração, grave primeiro o novo firmware
+
+EN:>Or else this indicates a reading to invalid location
+PT:>Caso contrário, foi lido um endereço inválido
+
+EN:>Chip UID: {}
+PT:>UID do chip: {}
+
+EN:>RISC-V ISA: {}
+PT:>Conjunto de instruções RISC-V: {}
+
+EN:>RISC-V arch: {}
+PT:>Núcleo RISC-V: {}
+
+EN:>Flash size {}KiB
+PT:>Tamanho da flash: {} KiB
+
+EN:>Reset failed
+PT:>A reinicialização falhou
+
+EN:>Reset status clear failed
+PT:>Não foi possível limpar o estado de reinicialização
+
+EN:>Reset status cleared
+PT:>Estado de reinicialização limpo
+
+EN:>Reseted
+PT:>Reinicializado
+
+EN:>Reattach chip
+PT:>Reconectando o chip
+
+EN:>ESIG flash size is unprogrammed, using the {} family flash size
+PT:>O tamanho da flash no ESIG não está programado; usando o da família {}
+
+EN:>SRAM CODE split mode: {}
+PT:>Divisão SRAM/CODE: {}
+
+EN:>Using write pack size {} data pack size {}
+PT:>Tamanho do bloco de gravação {}, do bloco de dados {}
+
+EN:>Flash OP written
+PT:>Rotina de programação gravada
+
+EN:>Fastprogram done
+PT:>Programação rápida concluída
+
+EN:>Serial number: {}
+PT:>Número de série: {}
+
+EN:>error {}, retrying...
+PT:>Erro {}, tentando de novo…
+
+EN:>Removed {}
+PT:>Removido {}
+
+EN:>Installed {}
+PT:>Instalado {}
+
+EN:>USB scan: WCH-Link devices found: {} (1a86:{} RV, 1a86:{} DAP)
+PT:>Busca USB: dispositivos WCH-Link encontrados: {} (1a86:{} RV, 1a86:{} DAP)
+
+EN:>{}: {} mode, selector {}
+PT:>{}: modo {}, seletor {}
+
+EN:>{}: {} mode, selector {}, no access
+PT:>{}: modo {}, seletor {}, sem acesso
+
+EN:>Writing {} bytes at {}
+PT:>Gravando {} bytes em {}
+
+EN:>Writing done
+PT:>Gravação concluída
+
+EN:>Verification passed
+PT:>Verificação aprovada
+
+EN:>Cannot save the firmware folder: {}
+PT:>Não é possível salvar a pasta do firmware: {}
+
+EN:>Cannot save the language: {}
+PT:>Não é possível salvar o idioma: {}
+
+EN:>Cannot save the settings: {}
+PT:>Não é possível salvar as configurações: {}
+
+EN:>Cannot read {}
+PT:>Não é possível ler {}

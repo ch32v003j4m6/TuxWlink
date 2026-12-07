@@ -1,6 +1,13 @@
 //! Main window: state, event handling and rendering.
 
-use std::{path::PathBuf, time::Duration};
+use std::{
+    path::PathBuf,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
+    time::Duration,
+};
 
 use futures::{StreamExt as _, channel::mpsc::UnboundedReceiver};
 use gpui::{
@@ -10,20 +17,22 @@ use gpui::{
     deferred, div, point, prelude::*, px,
 };
 use wlink::{
-    RiscvChip,
     commands::{Speed, control::SetPower},
     probe::ProbeMode,
 };
 
 use crate::{
-    events::{AppEvent, LogLine},
+    events::{AppEvent, AutoEvent, AutoOutcome, LogLine},
     i18n::{self, Lang, t as tr, tf},
     input::Entry,
     theme::{Theme, alpha},
     widgets::{
-        Button, Row, Switch, any, boxed_list, icon, popover_shadow, progress_bar, prop, tag, theme,
+        Button, Row, Switch, any, boxed_list, icon, popover_shadow, progress_bar, tag, theme,
     },
-    worker::{self, Conn, EraseMethod, FirmwareSummary, FlashOptions, Job, ProbeEntry, TargetInfo},
+    worker::{
+        self, AutoOptions, Conn, EraseMethod, FirmwareSummary, FlashOptions, Job, ProbeEntry,
+        TargetInfo,
+    },
 };
 
 actions!(tuxwlink, [OpenFirmware, Refresh, FlashNow, Quit, Dismiss]);
@@ -45,34 +54,6 @@ const WINDOW_RADIUS: Pixels = px(12.0);
 const MAX_LOG_LINES: usize = 5000;
 
 /// Families offered in the chip menu, in a human order.
-const CHIPS: &[(RiscvChip, &str)] = &[
-    (RiscvChip::CH32V003, "CH32V003"),
-    (RiscvChip::CH32V00X, "CH32V002/4/5/6/7, CH32M007"),
-    (RiscvChip::CH32V103, "CH32V103"),
-    (RiscvChip::CH32V20X, "CH32V203/208"),
-    (RiscvChip::CH32V205, "CH32V205 (QingKe V3B)"),
-    (RiscvChip::CH32V30X, "CH32V303/305/307"),
-    (RiscvChip::CH32V317, "CH32V317"),
-    (RiscvChip::CH32V4X7, "CH32V407/467"),
-    (RiscvChip::CH32X035, "CH32X033/035"),
-    (RiscvChip::CH32X3X5, "CH32X305/315"),
-    (RiscvChip::CH32L103, "CH32L103"),
-    (RiscvChip::CH32H41X, "CH32H415/416/417"),
-    (RiscvChip::CH32M030, "CH32M030"),
-    (RiscvChip::CH641, "CH641"),
-    (RiscvChip::CH643, "CH643"),
-    (RiscvChip::CH645, "CH645/653"),
-    (RiscvChip::CH564, "CH564"),
-    (RiscvChip::CH56X, "CH565/569"),
-    (RiscvChip::CH57X, "CH571/573"),
-    (RiscvChip::CH570, "CH570/572"),
-    (RiscvChip::CH582, "CH581/582/583"),
-    (RiscvChip::CH585, "CH584/585"),
-    (RiscvChip::CH586, "CH586/587"),
-    (RiscvChip::CH59X, "CH591/592"),
-    (RiscvChip::CH8571, "CH8571"),
-];
-
 const SPEEDS: &[(Speed, &str, &str)] = &[
     (Speed::High, "High", "6 MHz"),
     (Speed::Medium, "Medium", "4 MHz"),
@@ -113,6 +94,31 @@ enum JobKind {
     },
     ModeSwitch,
     InstallRules,
+    RemoveRules,
+    /// Automatic flashing: runs until stopped.
+    Auto,
+}
+
+/// Connect delays offered for automatic flashing, in milliseconds.
+const SETTLE_CHOICES: [u64; 4] = [200, 500, 1000, 2000];
+
+/// A running automatic flashing session.
+struct AutoRun {
+    stop: Arc<AtomicBool>,
+    phase: AutoPhase,
+    ok: u32,
+    failed: u32,
+    skipped: u32,
+    /// Model every chip of the run must be (the first flashed one).
+    batch: Option<String>,
+}
+
+#[derive(Clone, PartialEq)]
+enum AutoPhase {
+    Waiting,
+    Flashing,
+    /// The chip is done; waiting for it to be removed.
+    Done(AutoOutcome, String),
 }
 
 struct Busy {
@@ -128,9 +134,7 @@ enum Menu {
     /// Flash options popover (gear next to the Flash button).
     FlashOptions,
     Probe,
-    Chip,
     Speed,
-    EraseMethod,
     Main,
     /// Interface language (button at the left of the header bar).
     Language,
@@ -138,15 +142,26 @@ enum Menu {
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Confirm {
+    /// Delete the program's udev rule (main menu).
+    RemoveRules,
     Erase,
     Protect,
     Unprotect,
-    ModeSwitch { to_dap: bool },
+    ModeSwitch {
+        to_dap: bool,
+    },
 }
 
 enum Dialog {
     Confirm(Confirm),
     About,
+    /// No udev rule gives access to these probe modes (product ids).
+    UdevOffer(Vec<u16>),
+    /// Installing or removing the rule through pkexec failed.
+    RootFailed {
+        remove: bool,
+        error: String,
+    },
 }
 
 /// Drag payload for a log scrollbar thumb (gpui drag type).
@@ -176,7 +191,6 @@ pub struct TuxWlink {
     probes: Vec<ProbeEntry>,
     probe_ix: usize,
     /// `None` = auto-detect.
-    chip: Option<RiscvChip>,
     speed: Speed,
     target: Option<TargetInfo>,
     firmware: Option<FirmwareSummary>,
@@ -185,6 +199,16 @@ pub struct TuxWlink {
     verify: bool,
     run_after: bool,
     sdi_print: bool,
+    /// Read protection after flashing (manual and automatic).
+    protect_after: bool,
+    /// Automatic flashing: a chip must answer this long before it is flashed.
+    auto_settle_ms: u64,
+    /// Automatic flashing: erase and flash chips that are already protected.
+    auto_erase_protected: bool,
+    auto_sound: bool,
+    auto_report: bool,
+    auto_same_chip: bool,
+    auto: Option<AutoRun>,
     erase_method: EraseMethod,
     power_3v3: bool,
     power_5v: bool,
@@ -199,6 +223,9 @@ pub struct TuxWlink {
     log_drag: Option<ThumbDrag>,
     menu: Option<(Menu, Point<Pixels>)>,
     dialog: Option<Dialog>,
+    /// The udev rule was offered (or installed / removed) in this session:
+    /// no more offers, the banner and the menus remain.
+    udev_asked: bool,
     _tasks: Vec<Task<()>>,
 }
 
@@ -268,19 +295,32 @@ impl TuxWlink {
             }
         });
 
+        let settings = crate::state::settings();
+        let flag =
+            |key: &str, default: bool| settings.get(key).map(|v| v == "true").unwrap_or(default);
         let mut this = Self {
             focus: cx.focus_handle(),
             probes: vec![],
             probe_ix: 0,
-            chip: None,
             speed: Speed::High,
             target: None,
             firmware: None,
             address,
-            erase_before: false,
-            verify: false,
-            run_after: true,
+            erase_before: flag("erase_before", false),
+            verify: flag("verify", false),
+            run_after: flag("run_after", true),
             sdi_print: false,
+            protect_after: flag("protect_after", false),
+            auto_settle_ms: settings
+                .get("auto_settle_ms")
+                .and_then(|v| v.parse().ok())
+                .filter(|v| SETTLE_CHOICES.contains(v))
+                .unwrap_or(500),
+            auto_erase_protected: flag("auto_erase_protected", false),
+            auto_sound: flag("auto_sound", true),
+            auto_report: flag("auto_report", true),
+            auto_same_chip: flag("auto_same_chip", true),
+            auto: None,
             erase_method: EraseMethod::Default,
             power_3v3: false,
             power_5v: false,
@@ -292,13 +332,66 @@ impl TuxWlink {
             log_hovered: false,
             log_drag: None,
             menu: None,
+            udev_asked: false,
             dialog: None,
             _tasks: vec![pump, hotplug],
         };
-        log::info!(target: "tuxwlink", "{}", tf("TuxWLink {} started", &[&env!("CARGO_PKG_VERSION")]));
         this.start(Job::Scan, JobKind::SilentScan, tr("Scanning probes"), cx);
         window.focus(&this.focus);
+        this.check_udev();
         this
+    }
+
+    // -- USB access (udev) -------------------------------------------------
+
+    /// At start: offers the rule when no installed rule gives access to a
+    /// probe mode.
+    fn check_udev(&mut self) {
+        if crate::udev::is_root() {
+            return;
+        }
+        let missing = crate::udev::uncovered();
+        if !missing.is_empty() {
+            log::info!(
+                target: "tuxwlink",
+                "{}",
+                tf("No udev rule gives access to: {}", &[&missing
+                    .iter()
+                    .map(|&p| crate::udev::describe(p))
+                    .collect::<Vec<_>>()
+                    .join(", ")])
+            );
+            self.offer_udev(missing);
+        }
+    }
+
+    fn offer_udev(&mut self, missing: Vec<u16>) {
+        if self.udev_asked || self.dialog.is_some() {
+            return;
+        }
+        self.udev_asked = true;
+        self.dialog = Some(Dialog::UdevOffer(missing));
+    }
+
+    fn install_udev(&mut self, cx: &mut Context<Self>) {
+        self.udev_asked = true;
+        self.start(
+            Job::InstallUdevRules,
+            JobKind::InstallRules,
+            tr("Installing udev rules"),
+            cx,
+        );
+    }
+
+    fn remove_udev(&mut self, cx: &mut Context<Self>) {
+        // Removed on purpose: no offer to install it again.
+        self.udev_asked = true;
+        self.start(
+            Job::RemoveUdevRules,
+            JobKind::RemoveRules,
+            tr("Removing the udev rule"),
+            cx,
+        );
     }
 
     // -- state helpers -----------------------------------------------------
@@ -315,7 +408,7 @@ impl TuxWlink {
     fn conn(&self) -> Option<Conn> {
         self.rv_probe().map(|p| Conn {
             selector: p.selector.clone(),
-            chip: self.chip,
+            chip: None,
             speed: self.speed,
         })
     }
@@ -364,6 +457,23 @@ impl TuxWlink {
                 if current.is_none() || current != previous {
                     self.target = None;
                 }
+                // A probe was plugged in that this user may not open.
+                let mut denied: Vec<u16> = self
+                    .probes
+                    .iter()
+                    .filter(|p| p.no_access)
+                    .map(|p| {
+                        if p.mode == ProbeMode::Dap {
+                            crate::udev::PID_DAP
+                        } else {
+                            crate::udev::PID_RV
+                        }
+                    })
+                    .collect();
+                denied.dedup();
+                if !denied.is_empty() && !self.is_busy() {
+                    self.offer_udev(denied);
+                }
             }
             AppEvent::Target(info) => self.target = Some(info),
             AppEvent::Progress { label, fraction } => {
@@ -371,6 +481,32 @@ impl TuxWlink {
                     busy.label = label;
                     busy.fraction = fraction;
                 }
+            }
+            AppEvent::Auto(event) => {
+                if let Some(run) = &mut self.auto {
+                    run.phase = match event {
+                        AutoEvent::Waiting => AutoPhase::Waiting,
+                        AutoEvent::Flashing => AutoPhase::Flashing,
+                        AutoEvent::Batch(model) => {
+                            run.batch = Some(model);
+                            run.phase.clone()
+                        }
+                        AutoEvent::Done { outcome, message } => {
+                            match outcome {
+                                AutoOutcome::Ok => run.ok += 1,
+                                AutoOutcome::Failed => run.failed += 1,
+                                AutoOutcome::Skipped => run.skipped += 1,
+                            }
+                            if self.auto_sound {
+                                Self::play_sound(outcome == AutoOutcome::Ok);
+                            }
+                            AutoPhase::Done(outcome, message)
+                        }
+                    };
+                }
+            }
+            AppEvent::RootFailed { remove, error } => {
+                self.dialog = Some(Dialog::RootFailed { remove, error });
             }
             AppEvent::Finished { ok, message, .. } => {
                 let kind = self.busy.take().map(|b| b.kind);
@@ -393,6 +529,10 @@ impl TuxWlink {
                     // The chip is gone or unreadable: block maintenance again.
                     Some(JobKind::Detect) if !ok => self.target = None,
                     Some(JobKind::Flash) => self.last_flash = Some((ok, message)),
+                    Some(JobKind::Auto) => {
+                        self.auto = None;
+                        self.last_flash = Some((ok, message));
+                    }
                     _ => {}
                 }
             }
@@ -454,20 +594,121 @@ impl TuxWlink {
     }
 
     fn flash_now(&mut self, cx: &mut Context<Self>) {
+        if let Some((conn, opts)) = self.flash_job(cx) {
+            self.start(Job::Flash(conn, opts), JobKind::Flash, tr("Preparing"), cx);
+        }
+    }
+
+    /// Starts automatic flashing: every chip connected to the probe is
+    /// flashed once with the current options.
+    fn start_auto(&mut self, cx: &mut Context<Self>) {
+        let Some((conn, flash)) = self.flash_job(cx) else {
+            return;
+        };
+        let report = self.auto_report.then(|| {
+            crate::state::reports_dir()
+                .unwrap_or_else(std::env::temp_dir)
+                .join(format!(
+                    "flash-{}.csv",
+                    chrono::Local::now().format("%Y-%m-%d")
+                ))
+        });
+        let opts = AutoOptions {
+            flash,
+            settle: Duration::from_millis(self.auto_settle_ms),
+            erase_protected: self.auto_erase_protected,
+            report,
+            same_chip: self.auto_same_chip,
+        };
+        let stop = Arc::new(AtomicBool::new(false));
+        self.auto = Some(AutoRun {
+            stop: stop.clone(),
+            phase: AutoPhase::Waiting,
+            ok: 0,
+            failed: 0,
+            skipped: 0,
+            batch: None,
+        });
+        self.last_flash = None;
+        self.start(
+            Job::Auto(conn, opts, stop),
+            JobKind::Auto,
+            tr("Waiting for a chip…"),
+            cx,
+        );
+    }
+
+    /// Ends automatic flashing after the chip being flashed (if any).
+    fn stop_auto(&mut self, cx: &mut Context<Self>) {
+        if let Some(run) = &self.auto {
+            run.stop.store(true, Ordering::Relaxed);
+            if let Some(busy) = &mut self.busy
+                && run.phase != AutoPhase::Flashing
+            {
+                busy.label = tr("Stopping…").into();
+            }
+        }
+        cx.notify();
+    }
+
+    fn auto_stopping(&self) -> bool {
+        self.auto
+            .as_ref()
+            .is_some_and(|r| r.stop.load(Ordering::Relaxed))
+    }
+
+    /// Plays the desktop's "complete" or "error" sound.
+    fn play_sound(ok: bool) {
+        let id = if ok { "complete" } else { "dialog-error" };
+        let spawned = std::process::Command::new("canberra-gtk-play")
+            .args(["-i", id, "-d", "TuxWLink"])
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .spawn();
+        if spawned.is_err() {
+            let _ = std::process::Command::new("paplay")
+                .arg(format!("/usr/share/sounds/freedesktop/stereo/{id}.oga"))
+                .stdout(std::process::Stdio::null())
+                .stderr(std::process::Stdio::null())
+                .spawn();
+        }
+    }
+
+    /// Saves the flash and automatic-flashing options for the next start.
+    fn save_settings(&self) {
+        crate::state::set_settings(&[
+            ("erase_before", self.erase_before.to_string()),
+            ("verify", self.verify.to_string()),
+            ("run_after", self.run_after.to_string()),
+            ("protect_after", self.protect_after.to_string()),
+            ("auto_settle_ms", self.auto_settle_ms.to_string()),
+            (
+                "auto_erase_protected",
+                self.auto_erase_protected.to_string(),
+            ),
+            ("auto_sound", self.auto_sound.to_string()),
+            ("auto_report", self.auto_report.to_string()),
+            ("auto_same_chip", self.auto_same_chip.to_string()),
+        ]);
+    }
+
+    /// Connection and options of a flash from the current state, or `None`
+    /// (with the reason in the log).
+    fn flash_job(&mut self, cx: &mut Context<Self>) -> Option<(Conn, FlashOptions)> {
         let Some(fw) = self.firmware.clone() else {
             log::info!(target: "tuxwlink", "{}", tr("Open a firmware file first"));
-            return;
+            return None;
         };
         let Some(conn) = self.conn() else {
             log::error!(target: "tuxwlink", "{}", tr("No usable WCH-Link in RV mode"));
-            return;
+            return None;
         };
         let address = if fw.is_binary() {
             match parse_address(self.address.read(cx).text()) {
                 Ok(a) => a,
                 Err(e) => {
                     log::error!(target: "tuxwlink", "{e}");
-                    return;
+                    return None;
                 }
             }
         } else {
@@ -480,8 +721,9 @@ impl TuxWlink {
             verify: self.verify,
             run: self.run_after,
             sdi_print: self.sdi_print && self.run_after && self.sdi_supported(),
+            protect: self.protect_after,
         };
-        self.start(Job::Flash(conn, opts), JobKind::Flash, tr("Preparing"), cx);
+        Some((conn, opts))
     }
 
     fn with_conn(
@@ -501,11 +743,12 @@ impl TuxWlink {
     fn confirmed(&mut self, what: Confirm, cx: &mut Context<Self>) {
         self.dialog = None;
         match what {
+            Confirm::RemoveRules => self.remove_udev(cx),
             Confirm::Erase => {
                 let method = self.erase_method;
-                // Special erases need a family: fall back to the detected one.
+                // Special erases need the family of the detected chip.
                 let detected = self.target.as_ref().map(|t| t.family);
-                let chip = self.chip.or(detected);
+                let chip = detected;
                 self.with_conn(cx, |mut conn| {
                     if method != EraseMethod::Default {
                         conn.chip = chip;
@@ -602,6 +845,41 @@ pub fn appearance(window: &Window) -> gpui::WindowAppearance {
         Ok("light") => gpui::WindowAppearance::Light,
         _ => window.appearance(),
     }
+}
+
+/// Width of `text` in the UI font.
+fn text_width(window: &Window, cx: &App, text: &str, size: f32, weight: FontWeight) -> f32 {
+    shaped_width(window, theme(cx).font.clone(), text, size, weight)
+}
+
+/// Width of `text` in `font`.
+fn shaped_width(
+    window: &Window,
+    font: gpui::SharedString,
+    text: &str,
+    size: f32,
+    weight: FontWeight,
+) -> f32 {
+    let mut style = window.text_style();
+    style.font_family = font;
+    style.font_weight = weight;
+    let run = style.to_run(text.len());
+    f32::from(
+        window
+            .text_system()
+            .shape_line(text.to_string().into(), px(size), &[run], None)
+            .width,
+    )
+}
+
+/// Inner width of a boxed list on the flash page.
+fn card_width(window: &Window) -> f32 {
+    let inset = match window.window_decorations() {
+        Decorations::Client { tiling } if !tiling.is_tiled() => f32::from(CSD_INSET),
+        _ => 0.,
+    };
+    // Page padding 12 + list border 1 on each side, at most the page width.
+    (f32::from(window.viewport_size().width) - 2. * inset - 24.).min(560.) - 2.
 }
 
 fn parse_address(text: &str) -> Result<Option<u32>, String> {
@@ -886,6 +1164,7 @@ impl TuxWlink {
                     .child(
                         Button::new("hb-menu")
                             .icon("open-menu")
+                            .tooltip(tr("Main Menu"))
                             .flat()
                             .toggled(self.menu.map(|(m, _)| m) == Some(Menu::Main))
                             .on_click(
@@ -897,6 +1176,7 @@ impl TuxWlink {
                             .child(
                                 Button::new("hb-close")
                                     .icon("window-close")
+                                    .tooltip(tr("Close"))
                                     .circular()
                                     .on_click(|_, window, _| window.remove_window()),
                             )
@@ -942,9 +1222,11 @@ impl TuxWlink {
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
         let maint_icons = self.maintenance_icon_level(window, cx);
+        let target_compact = self.target_compact_level(window, cx);
         let t = theme(cx).clone();
         let busy = self.is_busy();
         let flashing = matches!(self.busy.as_ref().map(|b| b.kind), Some(JobKind::Flash));
+        let auto_running = self.auto.is_some();
 
         // Start-address entry, only shown for raw binaries.
         let address_focused = self.address.read(cx).is_focused(window);
@@ -1048,6 +1330,7 @@ impl TuxWlink {
                     .child(
                         Button::new("fw-clear")
                             .icon("window-close")
+                            .tooltip(tr("Remove the firmware file"))
                             .flat()
                             .disabled(busy)
                             .on_click(cx.listener(|this, _, _, cx| {
@@ -1082,10 +1365,6 @@ impl TuxWlink {
                 ),
                 _ => String::new(),
             },
-        };
-        let chip_value = match self.chip {
-            Some(c) => format!("{c:?}"),
-            None => tr("Auto").into(),
         };
         let speed = SPEEDS
             .iter()
@@ -1126,7 +1405,6 @@ impl TuxWlink {
             vec![any(Row::new("row-probe", tr("Probe"))
                 .icon("usb")
                 .subtitle(probe_sub)
-                .suffix(picker("pick-chip", "chip", chip_value, Menu::Chip))
                 .suffix(picker(
                     "pick-speed",
                     "flash",
@@ -1146,7 +1424,51 @@ impl TuxWlink {
         // Status under the button: progress while a job runs, otherwise the
         // last flash result. Fixed height, so nothing below it ever shifts.
         let job = self.busy.as_ref().filter(|b| b.kind != JobKind::SilentScan);
+        let result_label = |ok: Option<bool>, msg: String| {
+            let (color, name) = match ok {
+                Some(true) => (t.success, "dialog-ok"),
+                Some(false) => (t.error, "dialog-error"),
+                None => (t.warning, "dialog-warning"),
+            };
+            div()
+                .flex()
+                .items_center()
+                .gap(px(6.))
+                .text_color(color)
+                .child(icon(name, 12., color))
+                .child(div().min_w_0().truncate().child(msg))
+        };
         let (label, percent, fraction, active) = match (job, self.last_flash.clone()) {
+            // Automatic flashing: the chip in the fixture and what became of it.
+            (Some(b), _) if self.auto.is_some() => {
+                let run = self.auto.as_ref().expect("checked");
+                let stopping = self.auto_stopping() && run.phase != AutoPhase::Flashing;
+                let label = match &run.phase {
+                    _ if stopping => div().text_color(t.fg_dim).child(tr("Stopping…")),
+                    AutoPhase::Done(outcome, msg) => result_label(
+                        match outcome {
+                            AutoOutcome::Ok => Some(true),
+                            AutoOutcome::Failed => Some(false),
+                            AutoOutcome::Skipped => None,
+                        },
+                        format!("{} · {msg}", tr("Replace the chip")),
+                    ),
+                    AutoPhase::Waiting if run.batch.is_some() => {
+                        div().text_color(t.fg_dim).child(format!(
+                            "{} · {}",
+                            b.label,
+                            tf("Batch: {}", &[&run.batch.as_deref().unwrap_or_default()])
+                        ))
+                    }
+                    _ => div().text_color(t.fg_dim).child(b.label.clone()),
+                };
+                let fraction = match &run.phase {
+                    AutoPhase::Flashing => b.fraction,
+                    AutoPhase::Done(AutoOutcome::Ok, _) => 1.,
+                    _ => 0.,
+                };
+                (label, None, fraction, run.phase == AutoPhase::Flashing)
+            }
             // Every visible job (flash, detect, erase, reset …) reports here.
             (Some(b), _) => (
                 div().text_color(t.fg_dim).child(b.label.clone()),
@@ -1155,25 +1477,12 @@ impl TuxWlink {
                 true,
             ),
             // Idle after a flash: its result; a full bar if it succeeded.
-            (None, Some((ok, msg))) => {
-                let color = if ok { t.success } else { t.error };
-                (
-                    div()
-                        .flex()
-                        .items_center()
-                        .gap(px(6.))
-                        .text_color(color)
-                        .child(icon(
-                            if ok { "dialog-ok" } else { "dialog-error" },
-                            12.,
-                            color,
-                        ))
-                        .child(div().min_w_0().truncate().child(msg)),
-                    ok.then_some(1.),
-                    if ok { 1. } else { 0. },
-                    false,
-                )
-            }
+            (None, Some((ok, msg))) => (
+                result_label(Some(ok), msg),
+                ok.then_some(1.),
+                if ok { 1. } else { 0. },
+                false,
+            ),
             (None, None) => (
                 div().text_color(t.fg_dim).child(tr("Ready")),
                 None,
@@ -1200,6 +1509,27 @@ impl TuxWlink {
                         div()
                             .text_color(t.fg_dim)
                             .child(format!("{:.0} %", f * 100.))
+                    }))
+                    // Counters of the automatic run: flashed, failed, skipped.
+                    .children(self.auto.as_ref().map(|run| {
+                        let count = |name: &'static str, color, n: u32| {
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap(px(3.))
+                                .text_color(color)
+                                .font_weight(FontWeight::BOLD)
+                                .child(icon(name, 12., color))
+                                .child(n.to_string())
+                        };
+                        div()
+                            .flex()
+                            .gap(px(10.))
+                            .child(count("dialog-ok", t.success, run.ok))
+                            .child(count("dialog-error", t.error, run.failed))
+                            .when(run.skipped > 0, |d| {
+                                d.child(count("dialog-warning", t.warning, run.skipped))
+                            })
                     })),
             )
             .child(progress_bar(cx, fraction, active));
@@ -1227,12 +1557,29 @@ impl TuxWlink {
                             .disabled(!can_flash)
                             .on_click(cx.listener(|this, _, _, cx| this.flash_now(cx))),
                     )
+                    .child(if auto_running {
+                        Button::new("auto")
+                            .pill()
+                            .destructive()
+                            .icon("media-playback-stop")
+                            .label(tr("Stop"))
+                            .disabled(self.auto_stopping())
+                            .on_click(cx.listener(|this, _, _, cx| this.stop_auto(cx)))
+                    } else {
+                        Button::new("auto")
+                            .pill()
+                            .icon("auto-flash")
+                            .label(tr("Auto"))
+                            .disabled(!can_flash)
+                            .on_click(cx.listener(|this, _, _, cx| this.start_auto(cx)))
+                    })
                     .child(
                         Button::new("flash-options")
                             .pill_icon()
                             .icon("emblem-system")
+                            .tooltip(tr("Flash Options"))
                             .toggled(menu == Some(Menu::FlashOptions))
-                            .disabled(flashing)
+                            .disabled(flashing || auto_running)
                             .on_click(cx.listener(|this, e, _, cx| {
                                 this.open_menu(Menu::FlashOptions, e, cx)
                             })),
@@ -1240,7 +1587,7 @@ impl TuxWlink {
             )
             .child(status);
 
-        let log = self.render_log(cx);
+        let log = self.render_log(window, cx);
         Self::page_scaffold(
             div()
                 .flex()
@@ -1249,7 +1596,7 @@ impl TuxWlink {
                 .children(self.render_access_banner(cx))
                 .child(firmware)
                 .child(connection)
-                .child(self.render_chip_block(maint_icons, cx))
+                .child(self.render_chip_block(maint_icons, target_compact, cx))
                 .child(action),
             log,
         )
@@ -1308,7 +1655,7 @@ impl TuxWlink {
                             .flat()
                             .on_click(cx.listener(|_, _, _, cx| {
                                 cx.write_to_clipboard(gpui::ClipboardItem::new_string(
-                                    worker::udev_install_command(),
+                                    crate::udev::manual_install_commands(),
                                 ));
                                 log::info!(target: "tuxwlink", "{}", tr("Command copied — run it in a terminal"));
                             })),
@@ -1320,12 +1667,7 @@ impl TuxWlink {
                             .loading(installing)
                             .disabled(busy)
                             .on_click(cx.listener(|this, _, _, cx| {
-                                this.start(
-                                    Job::InstallUdevRules,
-                                    JobKind::InstallRules,
-                                    tr("Installing udev rules"),
-                                    cx,
-                                )
+                                this.install_udev(cx)
                             })),
                     ),
             )
@@ -1338,6 +1680,7 @@ impl TuxWlink {
     fn render_chip_block(
         &self,
         maint_icons: u8,
+        target_compact: u8,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
         let connected = self.rv_probe().is_some();
@@ -1352,89 +1695,87 @@ impl TuxWlink {
                 })
                 .collect::<Vec<_>>()
         };
-        let mut rows = dim(self.target_rows(cx), connected);
+        let mut rows = dim(self.target_rows(target_compact, cx), connected);
         rows.extend(dim(self.maintenance_rows(maint_icons, cx), ready));
         boxed_list(cx, rows)
     }
 
-    fn target_rows(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    /// Title (model and flash size) and subtitle (UID) of a detected chip.
+    fn target_text(target: &TargetInfo) -> (String, Option<String>) {
+        let name = target
+            .chip_name
+            .clone()
+            .unwrap_or_else(|| format!("{:?}", target.family));
+        let title = match target.flash_kb {
+            Some(kb) => format!("{name} · {kb} KiB"),
+            None => name,
+        };
+        (title, target.uid.as_ref().map(|uid| format!("UID {uid}")))
+    }
+
+    fn protection_label(protected: bool) -> &'static str {
+        if protected {
+            tr("Protected")
+        } else {
+            tr("Not protected")
+        }
+    }
+
+    /// The chip: one row before and after detection, so that nothing below
+    /// it moves when a chip is detected.
+    fn target_rows(&self, compact: u8, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let t = theme(cx).clone();
         let kind = self.busy.as_ref().map(|b| b.kind);
         let connected = self.rv_probe().is_some();
         let usable = connected && !self.is_busy();
         let detect_button = Button::new("detect")
             .icon("chip")
-            .label(if self.target.is_some() {
-                tr("Detect Again")
-            } else {
-                tr("Detect")
+            .map(|b| {
+                if compact == 0 {
+                    b.label(tr("Detect"))
+                } else {
+                    b.tooltip(tr("Detect"))
+                }
             })
             .loading(kind == Some(JobKind::Detect))
             .disabled(!usable)
             .on_click(cx.listener(|this, _, _, cx| {
                 this.with_conn(cx, |c| (Job::Detect(c), JobKind::Detect, tr("Detecting")))
             }));
-        match &self.target {
-            None => vec![any(Row::new("tg-none", tr("Not detected yet"))
+        let row = match &self.target {
+            None => Row::new("tg-none", tr("Not detected yet"))
                 .icon("chip")
-                .subtitle(tr("Wire SWDIO/SWCLK (or SDI) and press Detect"))
-                .suffix(detect_button))],
+                .subtitle(tr("Wire SWDIO/SWCLK (or SDI) and press Detect")),
             Some(target) => {
-                let chip = match &target.chip_name {
-                    Some(name) => format!("{name} ({:?})", target.family),
-                    None => format!("{:?}", target.family),
-                };
-                let mut rows = vec![
-                    any(prop(
-                        cx,
-                        "tg-chip",
-                        tr("Chip"),
-                        chip,
-                        false,
-                        Some(any(detect_button)),
-                    )),
-                    any(prop(
-                        cx,
-                        "tg-id",
-                        tr("Chip ID"),
-                        format!("0x{:08x}", target.chip_id),
-                        true,
-                        None,
-                    )),
-                ];
-                if let Some(kb) = target.flash_kb {
-                    rows.push(any(prop(
-                        cx,
-                        "tg-flash",
-                        tr("Flash size"),
-                        format!("{kb} KiB"),
-                        false,
-                        None,
-                    )));
-                }
-                if let Some(uid) = target.uid.clone() {
-                    let copy = uid.clone();
-                    let button = Button::new("tg-uid-copy")
-                        .icon("edit-copy")
-                        .flat()
-                        .on_click(cx.listener(move |_, _, _, cx| {
-                            cx.write_to_clipboard(gpui::ClipboardItem::new_string(copy.clone()));
-                            log::info!(target: "tuxwlink", "{}", tr("Unique ID copied"));
-                        }));
-                    rows.push(any(prop(cx, "tg-uid", "UID", uid, true, Some(any(button)))));
+                let (title, subtitle) = Self::target_text(target);
+                let mut row = Row::new("tg-chip", title).icon("chip");
+                if let Some(subtitle) = subtitle {
+                    row = row.subtitle(subtitle);
                 }
                 if let Some(protected) = target.read_protected {
-                    rows.push(any(Row::new("tg-rdp", "Read protection").suffix(
-                        if protected {
-                            tag(tr("Protected"), t.warning)
-                        } else {
-                            tag(tr("Off"), t.success)
-                        },
-                    )));
+                    let color = if protected { t.warning } else { t.success };
+                    row = if compact >= 2 {
+                        row.suffix(icon(if protected { "lock" } else { "unlock" }, 14., color))
+                    } else {
+                        row.suffix(tag(Self::protection_label(protected), color))
+                    };
                 }
-                rows
+                if let Some(uid) = target.uid.clone() {
+                    row = row.suffix(
+                        Button::new("tg-uid-copy")
+                            .icon("edit-copy")
+                            .tooltip(tr("Copy UID"))
+                            .flat()
+                            .on_click(cx.listener(move |_, _, _, cx| {
+                                cx.write_to_clipboard(gpui::ClipboardItem::new_string(uid.clone()));
+                                log::info!(target: "tuxwlink", "{}", tr("Unique ID copied"));
+                            })),
+                    );
+                }
+                row
             }
-        }
+        };
+        vec![any(row.suffix(detect_button))]
     }
 
     /// Reset / erase / read-protection actions; inert until a usable probe
@@ -1444,40 +1785,15 @@ impl TuxWlink {
         [tr("Reset"), tr("Unlock…"), tr("Lock…"), tr("Erase…")]
     }
 
-    fn erase_method_label(&self) -> &'static str {
-        match self.erase_method {
-            EraseMethod::Default => "SWD",
-            EraseMethod::PowerOff => tr("Power cycle"),
-            EraseMethod::PinRst => tr("RST pin"),
-        }
-    }
-
     /// How many maintenance buttons lose their label (0–4, in the order of
     /// `maintenance_labels`, Unlock and Lock together) so that the row fits
     /// the window: longer translations need more room than English.
     fn maintenance_icon_level(&self, window: &Window, cx: &mut Context<Self>) -> u8 {
-        let t = theme(cx).clone();
-        let measure = |text: &str, size: f32, weight: FontWeight| {
-            let mut style = window.text_style();
-            style.font_family = t.font.clone();
-            style.font_weight = weight;
-            let run = style.to_run(text.len());
-            f32::from(
-                window
-                    .text_system()
-                    .shape_line(text.to_string().into(), px(size), &[run], None)
-                    .width,
-            )
-        };
-        let inset = match window.window_decorations() {
-            Decorations::Client { tiling } if !tiling.is_tiled() => f32::from(CSD_INSET),
-            _ => 0.,
-        };
-        // Page padding 12 + list border 1 on each side, at most the page width.
-        let available = (f32::from(window.viewport_size().width) - 2. * inset - 24.).min(560.) - 2.;
-        // Row padding, five gaps and the erase-method picker.
-        let fixed =
-            24. + 5. * 6. + measure(self.erase_method_label(), 12.5, FontWeight::NORMAL) + 33.;
+        let measure =
+            |text: &str, size: f32, weight: FontWeight| text_width(window, cx, text, size, weight);
+        let available = card_width(window);
+        // Row padding and four gaps.
+        let fixed = 24. + 4. * 6.;
         // Icon 14 + gap 5 + padding 2×10 around a label; 28 without one.
         let labelled: Vec<f32> = Self::maintenance_labels()
             .iter()
@@ -1497,49 +1813,52 @@ impl TuxWlink {
         (0..3).find(|&l| width(l) <= available).unwrap_or(3)
     }
 
+    /// How compact the row of a detected chip is, so that the chip name and
+    /// UID fit: 0 as is, 1 Detect without its label, 2 also the protection
+    /// state as a lock icon instead of a tag.
+    fn target_compact_level(&self, window: &Window, cx: &mut Context<Self>) -> u8 {
+        let Some(target) = &self.target else {
+            return 0;
+        };
+        let measure =
+            |text: &str, size: f32, weight: FontWeight| text_width(window, cx, text, size, weight);
+        let (title, subtitle) = Self::target_text(target);
+        let text = measure(&title, 14., FontWeight::NORMAL).max(
+            subtitle
+                .as_deref()
+                .map_or(0., |s| measure(s, 12., FontWeight::NORMAL)),
+        );
+        // Row padding, chip icon and its gap, the gaps before the suffixes.
+        let mut fixed = 24. + 14. + 10. + text;
+        if target.uid.is_some() {
+            fixed += 10. + 28.;
+        }
+        let tag = target.read_protected.map_or(0., |p| {
+            10. + measure(Self::protection_label(p), 11., FontWeight::BOLD) + 16.
+        });
+        // Detect: icon 14 + gap 5 + padding 2×10 around the label; 28 without.
+        let labelled = 10. + measure(tr("Detect"), 14., FontWeight::BOLD) + 39.;
+        let available = card_width(window);
+        if fixed + tag + labelled <= available {
+            0
+        } else if fixed + tag + 38. <= available {
+            1
+        } else {
+            2
+        }
+    }
+
     fn maintenance_rows(&self, icons: u8, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let t = theme(cx).clone();
         let kind = self.busy.as_ref().map(|b| b.kind);
-        let menu = self.menu.map(|(m, _)| m);
         let connected = self.rv_probe().is_some();
         // Only offered once Detect has identified the chip on this probe.
         let ready = connected && self.target.is_some();
         let usable = ready && !self.is_busy();
-        let short_method = self.erase_method_label();
         let [reset_l, unlock_l, lock_l, erase_l] = Self::maintenance_labels();
-        let label =
-            |b: Button, text: &'static str, keep: bool| if keep { b.label(text) } else { b };
-        let method_open = menu == Some(Menu::EraseMethod);
-        // Erase method picker, styled like the Connection pickers.
-        let method_picker = div()
-            .id("mt-method")
-            .flex_none()
-            .flex()
-            .items_center()
-            .gap(px(5.))
-            .h(px(28.))
-            .px(px(8.))
-            .rounded(px(6.))
-            .text_size(px(12.5))
-            .text_color(t.fg_dim)
-            .bg(if method_open {
-                t.button_active
-            } else {
-                t.button_bg
-            })
-            .child(short_method)
-            .child(icon("pan-down", 12., t.fg).when(method_open, |s| {
-                s.with_transformation(gpui::Transformation::rotate(gpui::percentage(0.5)))
-            }))
-            .when(ready, |d| {
-                d.cursor_pointer()
-                    .hover(|s| s.bg(t.button_hover))
-                    .on_click(cx.listener(|this, e, _, cx| {
-                        cx.stop_propagation();
-                        this.open_menu(Menu::EraseMethod, e, cx)
-                    }))
-            });
-
+        // Without its label a button names its action on hover.
+        let label = |b: Button, text: &'static str, hint: &'static str, keep: bool| {
+            if keep { b.label(text) } else { b.tooltip(hint) }
+        };
         vec![any(div()
             .flex()
             .items_center()
@@ -1551,7 +1870,7 @@ impl TuxWlink {
                 Button::new("mt-reset-btn")
                     .shrink()
                     .icon("system-reboot")
-                    .map(|b| label(b, reset_l, icons < 1))
+                    .map(|b| label(b, reset_l, tr("Reset the chip"), icons < 1))
                     .loading(kind == Some(JobKind::Reset))
                     .disabled(!usable)
                     .on_click(cx.listener(|this, _, _, cx| {
@@ -1562,7 +1881,7 @@ impl TuxWlink {
                 Button::new("mt-unprotect")
                     .shrink()
                     .icon("unlock")
-                    .map(|b| label(b, unlock_l, icons < 2))
+                    .map(|b| label(b, unlock_l, tr("Remove read protection"), icons < 2))
                     .disabled(!usable)
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.dialog = Some(Dialog::Confirm(Confirm::Unprotect));
@@ -1573,7 +1892,7 @@ impl TuxWlink {
                 Button::new("mt-protect-btn")
                     .shrink()
                     .icon("lock")
-                    .map(|b| label(b, lock_l, icons < 2))
+                    .map(|b| label(b, lock_l, tr("Enable read protection"), icons < 2))
                     .loading(kind == Some(JobKind::Protect))
                     .disabled(!usable)
                     .on_click(cx.listener(|this, _, _, cx| {
@@ -1582,13 +1901,12 @@ impl TuxWlink {
                     })),
             )
             .child(div().flex_1())
-            .child(method_picker)
             .child(
                 Button::new("mt-erase-btn")
                     .shrink()
                     .destructive()
                     .icon("edit-clear")
-                    .map(|b| label(b, erase_l, icons < 3))
+                    .map(|b| label(b, erase_l, tr("Erase the flash"), icons < 3))
                     .loading(kind == Some(JobKind::Erase))
                     .disabled(!usable)
                     .on_click(cx.listener(|this, _, _, cx| {
@@ -1609,10 +1927,17 @@ impl TuxWlink {
     }
 
     /// Activity log at the bottom of the window; fills the remaining height.
-    fn render_log(&mut self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+    fn render_log(&mut self, window: &Window, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let t = theme(cx).clone();
         let scrollbar = self.log_scrollbar(cx);
         let visible = self.visible_logs().count();
+        // The level column is as wide as its longest word, so the space
+        // after it equals the space before it.
+        let level_width = ["ERROR", "DEBUG", "TRACE", "INFO", "WARN"]
+            .iter()
+            .map(|w| shaped_width(window, t.mono_font.clone(), w, 12., FontWeight::NORMAL))
+            .fold(0., f32::max)
+            .ceil();
         let lines = self.visible_logs().enumerate().map(|(i, l)| {
             let (level_color, level) = match l.level {
                 log::Level::Error => (t.error, "ERROR"),
@@ -1632,7 +1957,7 @@ impl TuxWlink {
                 .child(
                     div()
                         .flex_none()
-                        .w(px(44.))
+                        .w(px(level_width))
                         .text_color(level_color)
                         .child(level),
                 )
@@ -1691,6 +2016,7 @@ impl TuxWlink {
                     .child(
                         Button::new("log-copy")
                             .icon("edit-copy")
+                            .tooltip(tr("Copy Log"))
                             .flat()
                             .disabled(visible == 0)
                             .on_click(cx.listener(|this, _, _, cx| this.copy_log(cx))),
@@ -1698,6 +2024,7 @@ impl TuxWlink {
                     .child(
                         Button::new("log-clear")
                             .icon("edit-clear")
+                            .tooltip(tr("Clear Log"))
                             .flat()
                             .disabled(self.logs.is_empty())
                             .on_click(cx.listener(|this, _, _, cx| {
@@ -1921,22 +2248,28 @@ impl TuxWlink {
                         .hover(|s| s.bg(t.flat_hover))
                         .on_click(cx.listener(move |this, _, _, cx| {
                             set(this, !checked);
+                            this.save_settings();
                             cx.notify();
                         }))
                 })
                 .child(mark)
-                .child(div().flex().flex_col().flex_1().child(title).when_some(
-                    subtitle,
-                    |d, sub| {
-                        d.child(
-                            div()
-                                .text_size(px(11.5))
-                                .line_height(px(14.))
-                                .text_color(t.fg_dim)
-                                .child(sub),
-                        )
-                    },
-                ))
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .flex_1()
+                        .min_w_0()
+                        .child(title)
+                        .when_some(subtitle, |d, sub| {
+                            d.child(
+                                div()
+                                    .text_size(px(11.5))
+                                    .line_height(px(14.))
+                                    .text_color(t.fg_dim)
+                                    .child(sub),
+                            )
+                        }),
+                )
                 .into_any_element()
         };
         let heading = |text: &'static str| {
@@ -1977,6 +2310,15 @@ impl TuxWlink {
                     cx,
                 ));
                 items.push(check_item(
+                    "o-protect",
+                    tr("Enable read protection"),
+                    Some(tr("Closes debug access; Verify runs before it")),
+                    self.protect_after,
+                    true,
+                    |this, on| this.protect_after = on,
+                    cx,
+                ));
+                items.push(check_item(
                     "o-run",
                     tr("Reset and run"),
                     None,
@@ -1996,6 +2338,45 @@ impl TuxWlink {
                     self.sdi_print && self.run_after && sdi_ok,
                     sdi_ok && self.run_after,
                     |this, on| this.sdi_print = on,
+                    cx,
+                ));
+                items.push(separator());
+                items.push(heading(tr("Automatic flashing")));
+                items.push(self.settle_picker(&t, cx));
+                items.push(check_item(
+                    "o-auto-same",
+                    tr("Only chips like the first one"),
+                    Some(tr("The first flashed chip sets the model of the batch")),
+                    self.auto_same_chip,
+                    true,
+                    |this, on| this.auto_same_chip = on,
+                    cx,
+                ));
+                items.push(check_item(
+                    "o-auto-protected",
+                    tr("Re-flash protected chips"),
+                    Some(tr("Erases them first; otherwise they are skipped")),
+                    self.auto_erase_protected,
+                    true,
+                    |this, on| this.auto_erase_protected = on,
+                    cx,
+                ));
+                items.push(check_item(
+                    "o-auto-sound",
+                    tr("Sound signals"),
+                    Some(tr("After every chip: done or error")),
+                    self.auto_sound,
+                    true,
+                    |this, on| this.auto_sound = on,
+                    cx,
+                ));
+                items.push(check_item(
+                    "o-auto-report",
+                    tr("Save a report"),
+                    Some(tr("CSV: time, chip, UID, firmware, result")),
+                    self.auto_report,
+                    true,
+                    |this, on| this.auto_report = on,
                     cx,
                 ));
             }
@@ -2050,28 +2431,6 @@ impl TuxWlink {
                     cx,
                 ));
             }
-            Menu::Chip => {
-                items.push(item(
-                    ("m-chip-auto", 0),
-                    tr("Auto-detect").into(),
-                    Some(tr("Use whatever the target reports").into()),
-                    self.chip.is_none(),
-                    Box::new(|this, _| this.chip = None),
-                    cx,
-                ));
-                items.push(separator());
-                for (i, (chip, label)) in CHIPS.iter().enumerate() {
-                    let chip = *chip;
-                    items.push(item(
-                        ("m-chip", i),
-                        label.to_string(),
-                        None,
-                        self.chip == Some(chip),
-                        Box::new(move |this, _| this.chip = Some(chip)),
-                        cx,
-                    ));
-                }
-            }
             Menu::Speed => {
                 for (i, (speed, label, sub)) in SPEEDS.iter().enumerate() {
                     let speed = *speed;
@@ -2081,19 +2440,6 @@ impl TuxWlink {
                         Some(sub.to_string()),
                         self.speed == speed,
                         Box::new(move |this, _| this.speed = speed),
-                        cx,
-                    ));
-                }
-            }
-            Menu::EraseMethod => {
-                for (i, (m, label, sub)) in ERASE_METHODS.iter().enumerate() {
-                    let m = *m;
-                    items.push(item(
-                        ("m-erase", i),
-                        tr(label).to_string(),
-                        Some(tr(sub).to_string()),
-                        self.erase_method == m,
-                        Box::new(move |this, _| this.erase_method = m),
                         cx,
                     ));
                 }
@@ -2128,6 +2474,42 @@ impl TuxWlink {
                     Box::new(|this, cx| this.refresh(cx)),
                     cx,
                 ));
+                items.push(item(
+                    ("m-main", 7),
+                    tr("Open Report Folder").into(),
+                    Some(tr("Automatic flashing results (CSV)").into()),
+                    false,
+                    Box::new(|_, cx| {
+                        if let Some(dir) = crate::state::reports_dir() {
+                            let _ = std::fs::create_dir_all(&dir);
+                            cx.open_url(&format!("file://{}", dir.display()));
+                        }
+                    }),
+                    cx,
+                ));
+                items.push(separator());
+                items.extend(self.udev_menu_items(&t));
+                if !crate::udev::rule_installed() {
+                    items.push(item(
+                        ("m-main", 5),
+                        tr("Install USB access rule…").into(),
+                        None,
+                        false,
+                        Box::new(|this, cx| this.install_udev(cx)),
+                        cx,
+                    ));
+                } else {
+                    items.push(item(
+                        ("m-main", 6),
+                        tr("Remove USB access rule…").into(),
+                        None,
+                        false,
+                        Box::new(|this, _| {
+                            this.dialog = Some(Dialog::Confirm(Confirm::RemoveRules))
+                        }),
+                        cx,
+                    ));
+                }
                 items.push(separator());
                 items.push(item(
                     ("m-main", 2),
@@ -2157,9 +2539,8 @@ impl TuxWlink {
         }
 
         let width = match menu {
-            Menu::Main => 220.,
-            Menu::Chip => 250.,
-            Menu::FlashOptions => 240.,
+            Menu::Main => 260.,
+            Menu::FlashOptions => 300.,
             Menu::Probe => 300.,
             Menu::Language => 170.,
             _ => 230.,
@@ -2168,7 +2549,11 @@ impl TuxWlink {
             .id("popover")
             .occlude()
             .w(px(width))
-            .max_h(px(360.))
+            .max_h(px(if menu == Menu::FlashOptions {
+                450.
+            } else {
+                360.
+            }))
             .overflow_y_scroll()
             .p(px(4.))
             .flex()
@@ -2180,7 +2565,8 @@ impl TuxWlink {
             .border_1()
             .border_color(t.border)
             .shadow(popover_shadow(&t))
-            .children(items);
+            // Items keep their height; a long popover scrolls instead.
+            .children(items.into_iter().map(|item| div().flex_none().child(item)));
 
         let (corner, offset) = match menu {
             // The options popover opens upwards, above the gear button.
@@ -2293,14 +2679,7 @@ impl TuxWlink {
                                 .label(tr("Install Rules…"))
                                 .loading(kind == Some(JobKind::InstallRules))
                                 .disabled(busy)
-                                .on_click(cx.listener(|this, _, _, cx| {
-                                    this.start(
-                                        Job::InstallUdevRules,
-                                        JobKind::InstallRules,
-                                        tr("Installing udev rules"),
-                                        cx,
-                                    )
-                                })),
+                                .on_click(cx.listener(|this, _, _, cx| this.install_udev(cx))),
                         ),
                     )
                     .into_any_element(),
@@ -2371,14 +2750,184 @@ impl TuxWlink {
         rows
     }
 
+    /// "Connect delay" of automatic flashing: a row of choices in the flash
+    /// options popover (the popover stays open).
+    /// How the erase dialog erases: one radio row per method.
+    fn erase_method_choice(&self, t: &Theme, cx: &mut Context<Self>) -> AnyElement {
+        let rows = ERASE_METHODS
+            .iter()
+            .enumerate()
+            .map(|(i, &(method, label, sub))| {
+                let on = method == self.erase_method;
+                let radio = div()
+                    .flex_none()
+                    .size(px(16.))
+                    .rounded(px(9999.))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .when(on, |d| d.bg(t.accent_bg))
+                    .when(!on, |d| d.border_2().border_color(t.border))
+                    .when(on, |d| {
+                        d.child(div().size(px(6.)).rounded(px(9999.)).bg(t.on_accent))
+                    });
+                div()
+                    .id(("dlg-erase-method", i))
+                    .flex()
+                    .items_center()
+                    .gap(px(10.))
+                    .px(px(10.))
+                    .py(px(6.))
+                    .rounded(px(8.))
+                    .cursor_pointer()
+                    .when(on, |d| d.bg(t.button_bg))
+                    .hover(|s| s.bg(t.button_hover))
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.erase_method = method;
+                        cx.notify();
+                    }))
+                    .child(radio)
+                    .child(
+                        div()
+                            .flex()
+                            .flex_col()
+                            .min_w_0()
+                            .child(div().text_color(t.fg).child(tr(label)))
+                            .child(div().text_size(px(12.)).text_color(t.fg_dim).child(tr(sub))),
+                    )
+            });
+        div()
+            .w_full()
+            .mt(px(6.))
+            .flex()
+            .flex_col()
+            .gap(px(2.))
+            .children(rows)
+            .into_any_element()
+    }
+
+    fn settle_picker(&self, t: &Theme, cx: &mut Context<Self>) -> AnyElement {
+        let comma = !matches!(i18n::lang(), Lang::En | Lang::Zh);
+        let choices = SETTLE_CHOICES.iter().map(|&ms| {
+            let on = ms == self.auto_settle_ms;
+            let mut secs = format!("{}", ms as f64 / 1000.);
+            if comma {
+                secs = secs.replace('.', ",");
+            }
+            div()
+                .id(("o-settle", ms as usize))
+                .flex()
+                .items_center()
+                .h(px(22.))
+                .px(px(8.))
+                .rounded(px(5.))
+                .text_size(px(12.))
+                .font_weight(FontWeight::BOLD)
+                .when(on, |d| d.bg(t.accent_bg).text_color(t.on_accent))
+                .when(!on, |d| {
+                    d.bg(t.button_bg)
+                        .cursor_pointer()
+                        .hover(|s| s.bg(t.button_hover))
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            this.auto_settle_ms = ms;
+                            this.save_settings();
+                            cx.notify();
+                        }))
+                })
+                .child(tf("{} s", &[&secs]))
+        });
+        div()
+            .flex()
+            .flex_col()
+            .gap(px(4.))
+            .px(px(8.))
+            .py(px(4.))
+            .child(div().child(tr("Connect delay")))
+            .child(
+                div()
+                    .text_size(px(11.5))
+                    .line_height(px(14.))
+                    .text_color(t.fg_dim)
+                    .child(tr("A chip must answer this long before it is flashed")),
+            )
+            .child(div().flex().gap(px(4.)).pt(px(2.)).children(choices))
+            .into_any_element()
+    }
+
+    /// Main menu: whether a udev rule gives this user access to the probes.
+    fn udev_menu_items(&self, t: &Theme) -> Vec<AnyElement> {
+        let own = crate::udev::rule_installed();
+        let covering = crate::udev::covering_file();
+        let (state, file) = match (&covering, own) {
+            (Some(path), true)
+                if path.as_path() == std::path::Path::new(crate::udev::RULE_FILE) =>
+            {
+                (
+                    tr("USB access rule: installed"),
+                    crate::udev::RULE_FILE.to_string(),
+                )
+            }
+            (Some(path), _) => (
+                tr("USB access granted by another rule"),
+                path.display().to_string(),
+            ),
+            (None, true) => (
+                tr("USB access rule: incomplete"),
+                crate::udev::RULE_FILE.to_string(),
+            ),
+            (None, false) => (
+                tr("USB access rule: not installed"),
+                crate::udev::RULE_FILE.to_string(),
+            ),
+        };
+        let ok = covering.is_some();
+        vec![
+            div()
+                .px(px(8.))
+                .py(px(4.))
+                .flex()
+                .gap(px(8.))
+                .child(
+                    icon(
+                        if ok { "dialog-ok" } else { "dialog-warning" },
+                        14.,
+                        if ok { t.success } else { t.warning },
+                    )
+                    .mt(px(2.)),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .flex_col()
+                        .min_w_0()
+                        .child(div().font_weight(FontWeight::BOLD).child(state))
+                        .child(
+                            div()
+                                .text_size(px(11.5))
+                                .line_height(px(14.))
+                                .text_color(t.fg_dim)
+                                .child(file),
+                        ),
+                )
+                .into_any_element(),
+        ]
+    }
+
     fn render_dialog(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let dialog = self.dialog.as_ref()?;
         let t = theme(cx).clone();
+        let wide = matches!(dialog, Dialog::RootFailed { .. });
 
         let card = match dialog {
             Dialog::Confirm(what) => {
                 let what = *what;
                 let (heading, body, confirm, destructive) = match what {
+                    Confirm::RemoveRules => (
+                        tr("Remove the USB Access Rule?"),
+                        tr("The rule file will be deleted. Then only root can open the probe. The system asks for the administrator password."),
+                        tr("Remove"),
+                        true,
+                    ),
                     Confirm::Erase => (
                         tr("Erase Code Flash?"),
                         tr("The firmware on the target will be removed. This cannot be undone."),
@@ -2417,6 +2966,7 @@ impl TuxWlink {
                     .gap(px(10.))
                     .child(div().text_size(px(20.)).font_weight(FontWeight::BOLD).text_center().child(heading))
                     .child(div().text_center().text_color(t.fg_dim).child(body))
+                    .when(what == Confirm::Erase, |d| d.child(self.erase_method_choice(&t, cx)))
                     .child(
                         div()
                             .w_full()
@@ -2438,6 +2988,141 @@ impl TuxWlink {
                                 );
                                 if destructive { b.destructive() } else { b.suggested() }
                             }),
+                    )
+            }
+            Dialog::UdevOffer(missing) => {
+                let devices = missing.iter().map(|&p| {
+                    div()
+                        .text_color(t.fg)
+                        .child(format!("• {}", crate::udev::describe(p)))
+                });
+                div()
+                    .flex()
+                    .flex_col()
+                    .items_center()
+                    .gap(px(10.))
+                    .child(icon("dialog-warning", 40., t.warning))
+                    .child(
+                        div()
+                            .text_size(px(20.))
+                            .font_weight(FontWeight::BOLD)
+                            .text_center()
+                            .child(tr("USB Access Is Not Set Up")),
+                    )
+                    .child(
+                        div()
+                            .text_center()
+                            .text_color(t.fg_dim)
+                            .child(tr("No udev rule gives this user access to:")),
+                    )
+                    .child(div().flex().flex_col().items_center().children(devices))
+                    .child(
+                        div()
+                            .text_center()
+                            .text_color(t.fg_dim)
+                            .child(tf(
+                                "Without it the probe cannot be opened. Install the rule {}? The system asks for the administrator password.",
+                                &[&crate::udev::RULE_FILE],
+                            )),
+                    )
+                    .child(
+                        div()
+                            .w_full()
+                            .mt(px(14.))
+                            .flex()
+                            .gap(px(12.))
+                            .child(
+                                Button::new("udev-later")
+                                    .label(tr("Not Now"))
+                                    .wide()
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        this.dialog = None;
+                                        cx.notify();
+                                    })),
+                            )
+                            .child(
+                                Button::new("udev-install")
+                                    .label(tr("Install"))
+                                    .suggested()
+                                    .wide()
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        this.dialog = None;
+                                        this.install_udev(cx);
+                                        cx.notify();
+                                    })),
+                            ),
+                    )
+            }
+            Dialog::RootFailed { remove, error } => {
+                let remove = *remove;
+                let commands = if remove {
+                    crate::udev::manual_remove_commands()
+                } else {
+                    crate::udev::manual_install_commands()
+                };
+                div()
+                    .flex()
+                    .flex_col()
+                    .items_center()
+                    .gap(px(10.))
+                    .child(icon("dialog-error", 40., t.error))
+                    .child(
+                        div()
+                            .text_size(px(20.))
+                            .font_weight(FontWeight::BOLD)
+                            .text_center()
+                            .child(if remove {
+                                tr("The udev Rule Was Not Removed")
+                            } else {
+                                tr("The udev Rule Was Not Installed")
+                            }),
+                    )
+                    .child(div().text_center().text_color(t.fg_dim).child(error.clone()))
+                    .child(div().w_full().text_color(t.fg_dim).child(if remove {
+                        tr("Remove it in a terminal with these commands:")
+                    } else {
+                        tr("Install it in a terminal with these commands:")
+                    }))
+                    .child(
+                        div()
+                            .w_full()
+                            .p(px(8.))
+                            .rounded(px(6.))
+                            .bg(t.view_bg)
+                            .border_1()
+                            .border_color(t.border)
+                            .font_family(t.mono_font.clone())
+                            .text_size(px(11.))
+                            .line_height(px(15.))
+                            .children(commands.lines().map(|l| div().child(l.to_string()))),
+                    )
+                    .child(
+                        div()
+                            .w_full()
+                            .mt(px(14.))
+                            .flex()
+                            .gap(px(12.))
+                            .child(
+                                Button::new("root-copy")
+                                    .icon("edit-copy")
+                                    .label(tr("Copy Commands"))
+                                    .wide()
+                                    .on_click(cx.listener(move |_, _, _, cx| {
+                                        cx.write_to_clipboard(gpui::ClipboardItem::new_string(
+                                            commands.clone(),
+                                        ));
+                                        log::info!(target: "tuxwlink", "{}", tr("Command copied — run it in a terminal"));
+                                    })),
+                            )
+                            .child(
+                                Button::new("root-close")
+                                    .label(tr("Close"))
+                                    .wide()
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        this.dialog = None;
+                                        cx.notify();
+                                    })),
+                            ),
                     )
             }
             Dialog::About => div()
@@ -2527,7 +3212,7 @@ impl TuxWlink {
                     .child(
                         div()
                             .id("dialog")
-                            .w(px(340.))
+                            .w(px(if wide { 460. } else { 340. }))
                             .p(px(20.))
                             .rounded(px(16.))
                             .bg(t.dialog_bg)

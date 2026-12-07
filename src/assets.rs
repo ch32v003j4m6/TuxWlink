@@ -8,6 +8,7 @@ pub struct Assets;
 
 const ICONS: &[&str] = &[
     "icons/app-icon.svg",
+    "icons/auto-flash.svg",
     "icons/check.svg",
     "icons/chip.svg",
     "icons/dialog-error.svg",
@@ -24,6 +25,7 @@ const ICONS: &[&str] = &[
     "icons/go-next.svg",
     "icons/help-about.svg",
     "icons/lock.svg",
+    "icons/media-playback-stop.svg",
     "icons/open-menu.svg",
     "icons/pan-down.svg",
     "icons/power.svg",
@@ -42,6 +44,7 @@ impl AssetSource for Assets {
     fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
         let bytes: &'static [u8] = match path {
             "icons/app-icon.svg" => include_bytes!("../assets/icons/app-icon.svg"),
+            "icons/auto-flash.svg" => include_bytes!("../assets/icons/auto-flash.svg"),
             "icons/check.svg" => include_bytes!("../assets/icons/check.svg"),
             "icons/chip.svg" => include_bytes!("../assets/icons/chip.svg"),
             "icons/dialog-error.svg" => include_bytes!("../assets/icons/dialog-error.svg"),
@@ -58,6 +61,9 @@ impl AssetSource for Assets {
             "icons/go-next.svg" => include_bytes!("../assets/icons/go-next.svg"),
             "icons/help-about.svg" => include_bytes!("../assets/icons/help-about.svg"),
             "icons/lock.svg" => include_bytes!("../assets/icons/lock.svg"),
+            "icons/media-playback-stop.svg" => {
+                include_bytes!("../assets/icons/media-playback-stop.svg")
+            }
             "icons/open-menu.svg" => include_bytes!("../assets/icons/open-menu.svg"),
             "icons/pan-down.svg" => include_bytes!("../assets/icons/pan-down.svg"),
             "icons/power.svg" => include_bytes!("../assets/icons/power.svg"),

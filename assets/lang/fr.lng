@@ -97,9 +97,6 @@ FR:>Installer les règles…
 EN:>Installing udev rules
 FR:>Installation des règles udev
 
-EN:>Detect Again
-FR:>Détecter à nouveau
-
 EN:>Detect
 FR:>Détecter
 
@@ -112,23 +109,11 @@ FR:>Pas encore détecté
 EN:>Wire SWDIO/SWCLK (or SDI) and press Detect
 FR:>Reliez SWDIO/SWCLK (ou SDI) à la puce
 
-EN:>Chip
-FR:>Puce
-
-EN:>Chip ID
-FR:>ID de la puce
-
-EN:>Flash size
-FR:>Taille de la flash
-
 EN:>Unique ID copied
 FR:>ID unique copié
 
 EN:>Protected
 FR:>Protégée
-
-EN:>Off
-FR:>Désactivée
 
 EN:>Power cycle
 FR:>Coupure d’alimentation
@@ -204,12 +189,6 @@ FR:>Mode DAP
 
 EN:>Search Again
 FR:>Rechercher à nouveau
-
-EN:>Auto-detect
-FR:>Détection automatique
-
-EN:>Use whatever the target reports
-FR:>Ce que la puce indique
 
 EN:>Open Firmware…
 FR:>Ouvrir un firmware…
@@ -322,9 +301,6 @@ FR:>{} programmateurs trouvés
 EN:>Attaching target
 FR:>Connexion à la puce
 
-EN:>Detected {}
-FR:>{} détecté
-
 EN:>{} does not support flash protection
 FR:>{} ne prend pas en charge la protection de la flash
 
@@ -409,9 +385,6 @@ FR:>Sortie SDI activée : ouvrez le port série du WCH-Link pour la lire
 EN:>Flashed {} successfully
 FR:>{} programmés avec succès
 
-EN:>Choose the chip family (or detect it) before a special erase
-FR:>Choisissez la famille de puce (ou détectez-la) avant un effacement spécial
-
 EN:>Opening probe
 FR:>Ouverture du programmateur
 
@@ -438,12 +411,6 @@ FR:>Le programmateur est en mode DAP. Passez-le en mode RV dans le menu du progr
 
 EN:>This WCH-Link model cannot program {}. A WCH-LinkE is needed.
 FR:>Ce modèle de WCH-Link ne peut pas programmer {}. Un WCH-LinkE est nécessaire.
-
-EN:>Unknown chip family ({}). Pick the chip family manually from the chip menu.
-FR:>Famille de puce inconnue ({}). Choisissez-la manuellement dans le menu de la puce.
-
-EN:>{} is selected but a {} is connected. Choose Auto-detect or {}.
-FR:>{} est sélectionné, mais un {} est connecté. Choisissez Détection automatique ou {}.
 
 EN:>The probe stopped responding. Replug it and try again.
 FR:>Le programmateur ne répond plus. Rebranchez-le et réessayez.
@@ -490,8 +457,455 @@ FR:>Nécessite la ligne nRST branchée
 EN:>Probe
 FR:>Programmateur
 
-EN:>TuxWLink {} started
-FR:>TuxWLink {} démarré
-
 EN:>Raw binary
 FR:>Binaire brut
+
+EN:>No udev rule gives access to: {}
+FR:>Aucune règle udev ne donne accès à : {}
+
+EN:>Removing the udev rule
+FR:>Suppression de la règle udev
+
+EN:>Install USB access rule…
+FR:>Installer la règle d’accès USB…
+
+EN:>Remove USB access rule…
+FR:>Supprimer la règle d’accès USB…
+
+EN:>USB access rule: installed
+FR:>Règle d’accès USB : installée
+
+EN:>USB access granted by another rule
+FR:>Accès USB accordé par une autre règle
+
+EN:>USB access rule: incomplete
+FR:>Règle d’accès USB : incomplète
+
+EN:>USB access rule: not installed
+FR:>Règle d’accès USB : non installée
+
+EN:>Remove the USB Access Rule?
+FR:>Supprimer la règle d’accès USB ?
+
+EN:>The rule file will be deleted. Then only root can open the probe. The system asks for the administrator password.
+FR:>Le fichier de règles sera supprimé. Ensuite, seul root pourra ouvrir le programmateur. Le système demande le mot de passe administrateur.
+
+EN:>Remove
+FR:>Supprimer
+
+EN:>USB Access Is Not Set Up
+FR:>L’accès USB n’est pas configuré
+
+EN:>No udev rule gives this user access to:
+FR:>Aucune règle udev ne donne à cet utilisateur l’accès à :
+
+EN:>Without it the probe cannot be opened. Install the rule {}? The system asks for the administrator password.
+FR:>Sans elle, le programmateur ne peut pas être ouvert. Installer la règle {} ? Le système demande le mot de passe administrateur.
+
+EN:>Not Now
+FR:>Pas maintenant
+
+EN:>Install
+FR:>Installer
+
+EN:>The udev Rule Was Not Removed
+FR:>La règle udev n’a pas été supprimée
+
+EN:>The udev Rule Was Not Installed
+FR:>La règle udev n’a pas été installée
+
+EN:>Remove it in a terminal with these commands:
+FR:>Supprimez-la dans un terminal avec ces commandes :
+
+EN:>Install it in a terminal with these commands:
+FR:>Installez-la dans un terminal avec ces commandes :
+
+EN:>Copy Commands
+FR:>Copier les commandes
+
+EN:>udev rule removed
+FR:>Règle udev supprimée
+
+EN:>WCH-Link, {} mode ({})
+FR:>WCH-Link, mode {} ({})
+
+EN:>{} was not written
+FR:>{} n’a pas été écrit
+
+EN:>{} was not deleted
+FR:>{} n’a pas été supprimé
+
+EN:>Waiting for a chip…
+FR:>En attente d’une puce…
+
+EN:>Stopping…
+FR:>Arrêt…
+
+EN:>Replace the chip
+FR:>Changez de puce
+
+EN:>Stop
+FR:>Arrêter
+
+EN:>Enable read protection
+FR:>Activer la protection en lecture
+
+EN:>Closes debug access; Verify runs before it
+FR:>Ferme l’accès de débogage ; la vérification a lieu avant
+
+EN:>Automatic flashing
+FR:>Programmation automatique
+
+EN:>Re-flash protected chips
+FR:>Reprogrammer les puces protégées
+
+EN:>Erases them first; otherwise they are skipped
+FR:>Les efface d’abord ; sinon elles sont ignorées
+
+EN:>Sound signals
+FR:>Signaux sonores
+
+EN:>After every chip: done or error
+FR:>Après chaque puce : terminé ou erreur
+
+EN:>Save a report
+FR:>Enregistrer un rapport
+
+EN:>CSV: time, chip, UID, firmware, result
+FR:>CSV : heure, puce, UID, firmware, résultat
+
+EN:>Open Report Folder
+FR:>Ouvrir le dossier des rapports
+
+EN:>Automatic flashing results (CSV)
+FR:>Résultats de la programmation automatique (CSV)
+
+EN:>{} s
+FR:>{} s
+
+EN:>Connect delay
+FR:>Délai de connexion
+
+EN:>A chip must answer this long before it is flashed
+FR:>Durée pendant laquelle la puce doit répondre avant d’être programmée
+
+EN:>Reset after protection failed ({}): power the chip again to start it
+FR:>Échec de la réinitialisation après la protection ({}) : remettez la puce sous tension pour la démarrer
+
+EN:>Flashed {} and protected
+FR:>{} programmés et protégés
+
+EN:>Report: {}
+FR:>Rapport : {}
+
+EN:>Cannot write the report {}: {}
+FR:>Impossible d’écrire le rapport {} : {}
+
+EN:>Auto flashing {} (CRC32 {}): connect a chip
+FR:>Programmation automatique de {} (CRC32 {}) : connectez une puce
+
+EN:>Done — replace the chip
+FR:>Terminé — changez de puce
+
+EN:>Skipped — replace the chip
+FR:>Ignorée — changez de puce
+
+EN:>Failed — replace the chip
+FR:>Échec — changez de puce
+
+EN:>Auto flashing stopped: {} flashed, {} failed, {} skipped
+FR:>Programmation automatique arrêtée : {} programmées, {} en échec, {} ignorées
+
+EN:>Unknown chip
+FR:>Puce inconnue
+
+EN:>already protected, not flashed
+FR:>déjà protégée, non programmée
+
+EN:>Only chips like the first one
+FR:>Seulement des puces comme la première
+
+EN:>The first flashed chip sets the model of the batch
+FR:>La première puce flashée fixe le modèle du lot
+
+EN:>Batch: {}
+FR:>Lot : {}
+
+EN:>Batch: {}. Chips of another model will not be flashed
+FR:>Lot : {}. Les puces d’un autre modèle ne seront pas flashées
+
+EN:>not flashed: the batch is {}
+FR:>non flashée : le lot est {}
+
+EN:>Detect the chip before a special erase
+FR:>Détectez la puce avant un effacement spécial
+
+EN:>Unknown chip family ({}): this version of TuxWLink does not support it.
+FR:>Famille de puce inconnue ({}) : cette version de TuxWLink ne la prend pas en charge.
+
+EN:>{} was expected, but a {} is connected.
+FR:>{} était attendu, mais un {} est connecté.
+
+EN:>Not protected
+FR:>Non protégée
+
+EN:>read protection on
+FR:>protection en lecture activée
+
+EN:>read protection off
+FR:>protection en lecture désactivée
+
+EN:>Detected {}: {}
+FR:>Détecté {} : {}
+
+EN:>Main Menu
+FR:>Menu principal
+
+EN:>Remove the firmware file
+FR:>Retirer le fichier du firmware
+
+EN:>Flash Options
+FR:>Options de flashage
+
+EN:>Copy UID
+FR:>Copier l’UID
+
+EN:>Copy Log
+FR:>Copier le journal
+
+EN:>Clear Log
+FR:>Effacer le journal
+
+EN:>Reset the chip
+FR:>Réinitialiser la puce
+
+EN:>Remove read protection
+FR:>Retirer la protection en lecture
+
+EN:>Erase the flash
+FR:>Effacer la flash
+
+EN:>No answer from the chip, retrying…
+FR:>Pas de réponse de la puce, nouvelle tentative…
+
+EN:>yes
+FR:>oui
+
+EN:>no
+FR:>non
+
+EN:>Connected to {}
+FR:>Connecté à {}
+
+EN:>Switch mode for WCH-LinkRV
+FR:>Changement de mode du WCH-LinkRV
+
+EN:>Cannot switch mode for WCH-LinkRV: not supported
+FR:>Impossible de changer le mode du WCH-LinkRV : non pris en charge
+
+EN:>Switch mode WCH-LinkDAP {}
+FR:>Passage au mode WCH-LinkDAP {}
+
+EN:>Enable 3.3V Output
+FR:>Sortie 3,3 V activée
+
+EN:>Disable 3.3V Output
+FR:>Sortie 3,3 V désactivée
+
+EN:>Enable 5V Output
+FR:>Sortie 5 V activée
+
+EN:>Disable 5V Output
+FR:>Sortie 5 V désactivée
+
+EN:>read data ep {} bytes
+FR:>Le point de terminaison de données a lu {} octets
+
+EN:>Read {} as {} format
+FR:>Lecture de {} au format {}
+
+EN:>ELF target architecture: {}
+FR:>Architecture cible de l’ELF : {}
+
+EN:>ELF file carries no RISC-V arch attribute
+FR:>Le fichier ELF n’a pas d’attribut d’architecture RISC-V
+
+EN:>Failed to read ELF attributes: {}
+FR:>Impossible de lire les attributs ELF : {}
+
+EN:>Merge firmware sections with gap: {}
+FR:>Fusion des sections du firmware avec un écart : {}
+
+EN:>found {} sections
+FR:>{} sections trouvées
+
+EN:>The debug interface has been opened, there is a risk of code leakage.
+FR:>L’interface de débogage a été ouverte : le code peut être lu.
+
+EN:>Please ensure that the debug interface has been closed before leaving factory!
+FR:>Fermez l’interface de débogage avant que l’appareil ne quitte l’usine !
+
+EN:>Failed to open USB device: {}
+FR:>Impossible d’ouvrir le périphérique USB : {}
+
+EN:>It's likely the udev rules are not installed properly. Please refer to README.md for more details.
+FR:>Les règles udev ne sont probablement pas bien installées.
+
+EN:>dmi_read: busy, retrying
+FR:>dmi_read : occupé, nouvelle tentative
+
+EN:>Not halt, try send
+FR:>Non arrêté, nouvel envoi de l’ordre d’arrêt
+
+EN:>Resume fails
+FR:>La reprise a échoué
+
+EN:>Already running, nop
+FR:>Déjà en cours d’exécution
+
+EN:>Resumed
+FR:>Reprise
+
+EN:>Current WCH-Link variant doesn't support the choosen MCU, please use WCH-LinkE!
+FR:>Ce modèle de WCH-Link ne prend pas en charge ce microcontrôleur : utilisez un WCH-LinkE !
+
+EN:>CH32V205 requires WCH-Link firmware v3.6 or later, current is v{}. The chip may be misdetected as CH32V20X. Please update the probe firmware.
+FR:>Le CH32V205 nécessite le firmware WCH-Link v3.6 ou plus récent, la version actuelle est v{}. La puce peut être détectée comme CH32V20X. Mettez à jour le firmware du programmateur.
+
+EN:>CH32V205 requires WCH-Link firmware v3.6 or later, current is v{}. Detection and flashing may misbehave. Please update the probe firmware.
+FR:>Le CH32V205 nécessite le firmware WCH-Link v3.6 ou plus récent, la version actuelle est v{}. La détection et le flashage peuvent mal fonctionner. Mettez à jour le firmware du programmateur.
+
+EN:>Attached chip type ({}) does not match expected chip type ({})
+FR:>Le type de puce connectée ({}) ne correspond pas au type attendu ({})
+
+EN:>Attached chip: {}
+FR:>Puce connectée : {}
+
+EN:>Detach also failed: {}
+FR:>La déconnexion a aussi échoué : {}
+
+EN:>Chip ESIG: {}
+FR:>ESIG de la puce : {}
+
+EN:>Flash protected: {}
+FR:>Flash protégée : {}
+
+EN:>Read protected: {}
+FR:>Protection en lecture : {}
+
+EN:>Flash is protected, debug access is not available
+FR:>La flash est protégée : pas d’accès de débogage
+
+EN:>Flash is write protected!
+FR:>La flash est protégée en écriture !
+
+EN:>try to unprotect...
+FR:>Tentative de retrait de la protection…
+
+EN:>Flash already protected
+FR:>La flash est déjà protégée
+
+EN:>Flash is protected, unprotecting...
+FR:>La flash est protégée, retrait de la protection…
+
+EN:>Flash is write protected, unprotecting...
+FR:>La flash est protégée en écriture, retrait de la protection…
+
+EN:>Unknown flash write protect status: {}
+FR:>État inconnu de la protection en écriture : {}
+
+EN:>Unknown flash protect status: {}
+FR:>État inconnu de la protection de la flash : {}
+
+EN:>A9 BD F9 F3 sequence detected!
+FR:>Séquence A9 BD F9 F3 détectée !
+
+EN:>If the chip is just put into debug mode, you should flash the new firmware to the chip first
+FR:>Si la puce vient de passer en mode débogage, flashez d’abord le nouveau firmware
+
+EN:>Or else this indicates a reading to invalid location
+FR:>Sinon, la lecture visait une adresse invalide
+
+EN:>Chip UID: {}
+FR:>UID de la puce : {}
+
+EN:>RISC-V ISA: {}
+FR:>Jeu d’instructions RISC-V : {}
+
+EN:>RISC-V arch: {}
+FR:>Cœur RISC-V : {}
+
+EN:>Flash size {}KiB
+FR:>Taille de la flash : {} KiB
+
+EN:>Reset failed
+FR:>La réinitialisation a échoué
+
+EN:>Reset status clear failed
+FR:>Impossible d’effacer l’état de réinitialisation
+
+EN:>Reset status cleared
+FR:>État de réinitialisation effacé
+
+EN:>Reseted
+FR:>Réinitialisé
+
+EN:>Reattach chip
+FR:>Reconnexion de la puce
+
+EN:>ESIG flash size is unprogrammed, using the {} family flash size
+FR:>Taille de flash ESIG non programmée, utilisation de celle de la famille {}
+
+EN:>SRAM CODE split mode: {}
+FR:>Répartition SRAM/CODE : {}
+
+EN:>Using write pack size {} data pack size {}
+FR:>Taille du bloc d’écriture {}, du bloc de données {}
+
+EN:>Flash OP written
+FR:>Routine de programmation écrite
+
+EN:>Fastprogram done
+FR:>Programmation rapide terminée
+
+EN:>Serial number: {}
+FR:>Numéro de série : {}
+
+EN:>error {}, retrying...
+FR:>Erreur {}, nouvelle tentative…
+
+EN:>Removed {}
+FR:>{} supprimé
+
+EN:>Installed {}
+FR:>{} installé
+
+EN:>USB scan: WCH-Link devices found: {} (1a86:{} RV, 1a86:{} DAP)
+FR:>Recherche USB : appareils WCH-Link trouvés : {} (1a86:{} RV, 1a86:{} DAP)
+
+EN:>{}: {} mode, selector {}
+FR:>{} : mode {}, sélecteur {}
+
+EN:>{}: {} mode, selector {}, no access
+FR:>{} : mode {}, sélecteur {}, pas d’accès
+
+EN:>Writing {} bytes at {}
+FR:>Écriture de {} octets à {}
+
+EN:>Writing done
+FR:>Écriture terminée
+
+EN:>Verification passed
+FR:>Vérification réussie
+
+EN:>Cannot save the firmware folder: {}
+FR:>Impossible d’enregistrer le dossier du firmware : {}
+
+EN:>Cannot save the language: {}
+FR:>Impossible d’enregistrer la langue : {}
+
+EN:>Cannot save the settings: {}
+FR:>Impossible d’enregistrer les réglages : {}
+
+EN:>Cannot read {}
+FR:>Impossible de lire {}

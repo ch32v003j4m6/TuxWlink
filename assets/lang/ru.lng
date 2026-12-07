@@ -97,9 +97,6 @@ RU:>Установить правила…
 EN:>Installing udev rules
 RU:>Установка правил udev
 
-EN:>Detect Again
-RU:>Определить снова
-
 EN:>Detect
 RU:>Определить
 
@@ -112,23 +109,11 @@ RU:>Чип ещё не определён
 EN:>Wire SWDIO/SWCLK (or SDI) and press Detect
 RU:>Подключите SWDIO/SWCLK (или SDI) к чипу
 
-EN:>Chip
-RU:>Чип
-
-EN:>Chip ID
-RU:>ID чипа
-
-EN:>Flash size
-RU:>Объём флеш-памяти
-
 EN:>Unique ID copied
 RU:>Уникальный ID скопирован
 
 EN:>Protected
 RU:>Защищён
-
-EN:>Off
-RU:>Выкл.
 
 EN:>Power cycle
 RU:>Сброс питанием
@@ -204,12 +189,6 @@ RU:>Режим DAP
 
 EN:>Search Again
 RU:>Искать снова
-
-EN:>Auto-detect
-RU:>Автоопределение
-
-EN:>Use whatever the target reports
-RU:>По ответу чипа
 
 EN:>Open Firmware…
 RU:>Открыть прошивку…
@@ -322,9 +301,6 @@ RU:>Найдено программаторов: {}
 EN:>Attaching target
 RU:>Подключение к чипу
 
-EN:>Detected {}
-RU:>Определён {}
-
 EN:>{} does not support flash protection
 RU:>{} не поддерживает защиту флеш-памяти
 
@@ -409,9 +385,6 @@ RU:>Вывод SDI включён: откройте последовательн
 EN:>Flashed {} successfully
 RU:>Успешно записано {}
 
-EN:>Choose the chip family (or detect it) before a special erase
-RU:>Перед особым стиранием выберите семейство чипа (или определите его)
-
 EN:>Opening probe
 RU:>Открытие программатора
 
@@ -438,12 +411,6 @@ RU:>Программатор в режиме DAP. Переключите его 
 
 EN:>This WCH-Link model cannot program {}. A WCH-LinkE is needed.
 RU:>Эта модель WCH-Link не умеет прошивать {}. Нужен WCH-LinkE.
-
-EN:>Unknown chip family ({}). Pick the chip family manually from the chip menu.
-RU:>Неизвестное семейство чипа ({}). Выберите его вручную в меню чипа.
-
-EN:>{} is selected but a {} is connected. Choose Auto-detect or {}.
-RU:>Выбран {}, но подключён {}. Выберите «Автоопределение» или {}.
 
 EN:>The probe stopped responding. Replug it and try again.
 RU:>Программатор перестал отвечать. Переподключите его и повторите.
@@ -490,8 +457,455 @@ RU:>Нужна подключённая линия nRST
 EN:>Probe
 RU:>Программатор
 
-EN:>TuxWLink {} started
-RU:>TuxWLink {} запущен
-
 EN:>Raw binary
 RU:>Двоичный файл
+
+EN:>No udev rule gives access to: {}
+RU:>Нет правила udev с доступом к: {}
+
+EN:>Removing the udev rule
+RU:>Удаление правила udev
+
+EN:>Install USB access rule…
+RU:>Установить правило доступа к USB…
+
+EN:>Remove USB access rule…
+RU:>Удалить правило доступа к USB…
+
+EN:>USB access rule: installed
+RU:>Правило доступа к USB: установлено
+
+EN:>USB access granted by another rule
+RU:>Доступ к USB даёт другое правило
+
+EN:>USB access rule: incomplete
+RU:>Правило доступа к USB: неполное
+
+EN:>USB access rule: not installed
+RU:>Правило доступа к USB: не установлено
+
+EN:>Remove the USB Access Rule?
+RU:>Удалить правило доступа к USB?
+
+EN:>The rule file will be deleted. Then only root can open the probe. The system asks for the administrator password.
+RU:>Файл правила будет удалён. После этого программатор сможет открыть только root. Система запросит пароль администратора.
+
+EN:>Remove
+RU:>Удалить
+
+EN:>USB Access Is Not Set Up
+RU:>Доступ к USB не настроен
+
+EN:>No udev rule gives this user access to:
+RU:>Нет правила udev, дающего этому пользователю доступ к:
+
+EN:>Without it the probe cannot be opened. Install the rule {}? The system asks for the administrator password.
+RU:>Без него программатор не открыть. Установить правило {}? Система запросит пароль администратора.
+
+EN:>Not Now
+RU:>Не сейчас
+
+EN:>Install
+RU:>Установить
+
+EN:>The udev Rule Was Not Removed
+RU:>Правило udev не удалено
+
+EN:>The udev Rule Was Not Installed
+RU:>Правило udev не установлено
+
+EN:>Remove it in a terminal with these commands:
+RU:>Удалите его в терминале этими командами:
+
+EN:>Install it in a terminal with these commands:
+RU:>Установите его в терминале этими командами:
+
+EN:>Copy Commands
+RU:>Скопировать команды
+
+EN:>udev rule removed
+RU:>Правило udev удалено
+
+EN:>WCH-Link, {} mode ({})
+RU:>WCH-Link, режим {} ({})
+
+EN:>{} was not written
+RU:>Файл {} не записан
+
+EN:>{} was not deleted
+RU:>Файл {} не удалён
+
+EN:>Waiting for a chip…
+RU:>Ожидание чипа…
+
+EN:>Stopping…
+RU:>Остановка…
+
+EN:>Replace the chip
+RU:>Замените чип
+
+EN:>Stop
+RU:>Стоп
+
+EN:>Enable read protection
+RU:>Включить защиту от чтения
+
+EN:>Closes debug access; Verify runs before it
+RU:>Закрывает отладочный доступ; проверка выполняется до неё
+
+EN:>Automatic flashing
+RU:>Автоматическая прошивка
+
+EN:>Re-flash protected chips
+RU:>Перепрошивать защищённые чипы
+
+EN:>Erases them first; otherwise they are skipped
+RU:>Сначала стирает их; иначе они пропускаются
+
+EN:>Sound signals
+RU:>Звуковые сигналы
+
+EN:>After every chip: done or error
+RU:>После каждого чипа: готово или ошибка
+
+EN:>Save a report
+RU:>Сохранять отчёт
+
+EN:>CSV: time, chip, UID, firmware, result
+RU:>CSV: время, чип, UID, прошивка, результат
+
+EN:>Open Report Folder
+RU:>Открыть папку отчётов
+
+EN:>Automatic flashing results (CSV)
+RU:>Результаты автоматической прошивки (CSV)
+
+EN:>{} s
+RU:>{} с
+
+EN:>Connect delay
+RU:>Задержка подключения
+
+EN:>A chip must answer this long before it is flashed
+RU:>Столько чип должен отвечать перед прошивкой
+
+EN:>Reset after protection failed ({}): power the chip again to start it
+RU:>Сброс после защиты не удался ({}): передёрните питание чипа, чтобы запустить его
+
+EN:>Flashed {} and protected
+RU:>Записано {}, защита включена
+
+EN:>Report: {}
+RU:>Отчёт: {}
+
+EN:>Cannot write the report {}: {}
+RU:>Не удаётся записать отчёт {}: {}
+
+EN:>Auto flashing {} (CRC32 {}): connect a chip
+RU:>Автопрошивка {} (CRC32 {}): подключите чип
+
+EN:>Done — replace the chip
+RU:>Готово — замените чип
+
+EN:>Skipped — replace the chip
+RU:>Пропущен — замените чип
+
+EN:>Failed — replace the chip
+RU:>Ошибка — замените чип
+
+EN:>Auto flashing stopped: {} flashed, {} failed, {} skipped
+RU:>Автопрошивка остановлена: прошито {}, ошибок {}, пропущено {}
+
+EN:>Unknown chip
+RU:>Неизвестный чип
+
+EN:>already protected, not flashed
+RU:>уже защищён, не прошит
+
+EN:>Only chips like the first one
+RU:>Только чипы как первый в партии
+
+EN:>The first flashed chip sets the model of the batch
+RU:>Первый прошитый чип задаёт модель партии
+
+EN:>Batch: {}
+RU:>Партия: {}
+
+EN:>Batch: {}. Chips of another model will not be flashed
+RU:>Партия: {}. Чипы другой модели прошиваться не будут
+
+EN:>not flashed: the batch is {}
+RU:>не прошит: партия — {}
+
+EN:>Detect the chip before a special erase
+RU:>Перед особым стиранием определите чип
+
+EN:>Unknown chip family ({}): this version of TuxWLink does not support it.
+RU:>Неизвестное семейство чипа ({}): эта версия TuxWLink его не поддерживает.
+
+EN:>{} was expected, but a {} is connected.
+RU:>Ожидался {}, а подключён {}.
+
+EN:>Not protected
+RU:>Не защищён
+
+EN:>read protection on
+RU:>защита от чтения включена
+
+EN:>read protection off
+RU:>защита от чтения выключена
+
+EN:>Detected {}: {}
+RU:>Обнаружен {}: {}
+
+EN:>Main Menu
+RU:>Главное меню
+
+EN:>Remove the firmware file
+RU:>Убрать файл прошивки
+
+EN:>Flash Options
+RU:>Параметры прошивки
+
+EN:>Copy UID
+RU:>Скопировать UID
+
+EN:>Copy Log
+RU:>Скопировать журнал
+
+EN:>Clear Log
+RU:>Очистить журнал
+
+EN:>Reset the chip
+RU:>Сбросить чип
+
+EN:>Remove read protection
+RU:>Снять защиту от чтения
+
+EN:>Erase the flash
+RU:>Стереть флеш-память
+
+EN:>No answer from the chip, retrying…
+RU:>Чип не отвечает, повтор…
+
+EN:>yes
+RU:>да
+
+EN:>no
+RU:>нет
+
+EN:>Connected to {}
+RU:>Подключено к {}
+
+EN:>Switch mode for WCH-LinkRV
+RU:>Переключение режима WCH-LinkRV
+
+EN:>Cannot switch mode for WCH-LinkRV: not supported
+RU:>Нельзя переключить режим WCH-LinkRV: не поддерживается
+
+EN:>Switch mode WCH-LinkDAP {}
+RU:>Переключение в режим WCH-LinkDAP {}
+
+EN:>Enable 3.3V Output
+RU:>Выход 3,3 В включён
+
+EN:>Disable 3.3V Output
+RU:>Выход 3,3 В выключен
+
+EN:>Enable 5V Output
+RU:>Выход 5 В включён
+
+EN:>Disable 5V Output
+RU:>Выход 5 В выключен
+
+EN:>read data ep {} bytes
+RU:>Конечная точка данных прочитала {} байт
+
+EN:>Read {} as {} format
+RU:>Чтение {} в формате {}
+
+EN:>ELF target architecture: {}
+RU:>Целевая архитектура ELF: {}
+
+EN:>ELF file carries no RISC-V arch attribute
+RU:>В файле ELF нет атрибута архитектуры RISC-V
+
+EN:>Failed to read ELF attributes: {}
+RU:>Не удалось прочитать атрибуты ELF: {}
+
+EN:>Merge firmware sections with gap: {}
+RU:>Объединение секций прошивки с промежутком: {}
+
+EN:>found {} sections
+RU:>найдено секций: {}
+
+EN:>The debug interface has been opened, there is a risk of code leakage.
+RU:>Отладочный интерфейс открыт: код можно прочитать.
+
+EN:>Please ensure that the debug interface has been closed before leaving factory!
+RU:>Закройте отладочный интерфейс до отгрузки устройства с производства!
+
+EN:>Failed to open USB device: {}
+RU:>Не удалось открыть USB-устройство: {}
+
+EN:>It's likely the udev rules are not installed properly. Please refer to README.md for more details.
+RU:>Вероятно, правила udev установлены неправильно.
+
+EN:>dmi_read: busy, retrying
+RU:>dmi_read: занято, повтор
+
+EN:>Not halt, try send
+RU:>Ядро не остановлено, повтор команды остановки
+
+EN:>Resume fails
+RU:>Не удалось возобновить выполнение
+
+EN:>Already running, nop
+RU:>Уже выполняется
+
+EN:>Resumed
+RU:>Выполнение возобновлено
+
+EN:>Current WCH-Link variant doesn't support the choosen MCU, please use WCH-LinkE!
+RU:>Эта модель WCH-Link не поддерживает выбранный микроконтроллер, нужен WCH-LinkE!
+
+EN:>CH32V205 requires WCH-Link firmware v3.6 or later, current is v{}. The chip may be misdetected as CH32V20X. Please update the probe firmware.
+RU:>Для CH32V205 нужна прошивка WCH-Link v3.6 или новее, сейчас v{}. Чип может определиться как CH32V20X. Обновите прошивку программатора.
+
+EN:>CH32V205 requires WCH-Link firmware v3.6 or later, current is v{}. Detection and flashing may misbehave. Please update the probe firmware.
+RU:>Для CH32V205 нужна прошивка WCH-Link v3.6 или новее, сейчас v{}. Определение и прошивка могут работать неправильно. Обновите прошивку программатора.
+
+EN:>Attached chip type ({}) does not match expected chip type ({})
+RU:>Тип подключённого чипа ({}) не совпадает с ожидаемым ({})
+
+EN:>Attached chip: {}
+RU:>Подключён чип: {}
+
+EN:>Detach also failed: {}
+RU:>Отключение тоже не удалось: {}
+
+EN:>Chip ESIG: {}
+RU:>ESIG чипа: {}
+
+EN:>Flash protected: {}
+RU:>Флеш-память защищена: {}
+
+EN:>Read protected: {}
+RU:>Защита от чтения: {}
+
+EN:>Flash is protected, debug access is not available
+RU:>Флеш-память защищена, отладочный доступ недоступен
+
+EN:>Flash is write protected!
+RU:>Флеш-память защищена от записи!
+
+EN:>try to unprotect...
+RU:>Попытка снять защиту…
+
+EN:>Flash already protected
+RU:>Флеш-память уже защищена
+
+EN:>Flash is protected, unprotecting...
+RU:>Флеш-память защищена, снятие защиты…
+
+EN:>Flash is write protected, unprotecting...
+RU:>Флеш-память защищена от записи, снятие защиты…
+
+EN:>Unknown flash write protect status: {}
+RU:>Неизвестное состояние защиты от записи: {}
+
+EN:>Unknown flash protect status: {}
+RU:>Неизвестное состояние защиты флеш-памяти: {}
+
+EN:>A9 BD F9 F3 sequence detected!
+RU:>Обнаружена последовательность A9 BD F9 F3!
+
+EN:>If the chip is just put into debug mode, you should flash the new firmware to the chip first
+RU:>Если чип только что переведён в режим отладки, сначала запишите в него новую прошивку
+
+EN:>Or else this indicates a reading to invalid location
+RU:>Иначе это чтение по недопустимому адресу
+
+EN:>Chip UID: {}
+RU:>UID чипа: {}
+
+EN:>RISC-V ISA: {}
+RU:>Набор команд RISC-V: {}
+
+EN:>RISC-V arch: {}
+RU:>Ядро RISC-V: {}
+
+EN:>Flash size {}KiB
+RU:>Объём флеш-памяти {} KiB
+
+EN:>Reset failed
+RU:>Сброс не удался
+
+EN:>Reset status clear failed
+RU:>Не удалось сбросить флаг сброса
+
+EN:>Reset status cleared
+RU:>Флаг сброса очищен
+
+EN:>Reseted
+RU:>Сброшено
+
+EN:>Reattach chip
+RU:>Повторное подключение к чипу
+
+EN:>ESIG flash size is unprogrammed, using the {} family flash size
+RU:>Объём флеш-памяти в ESIG не записан, берётся объём семейства {}
+
+EN:>SRAM CODE split mode: {}
+RU:>Режим разделения SRAM/CODE: {}
+
+EN:>Using write pack size {} data pack size {}
+RU:>Размер блока записи {}, блока данных {}
+
+EN:>Flash OP written
+RU:>Программа записи флеш-памяти загружена
+
+EN:>Fastprogram done
+RU:>Быстрая запись завершена
+
+EN:>Serial number: {}
+RU:>Серийный номер: {}
+
+EN:>error {}, retrying...
+RU:>Ошибка {}, повтор…
+
+EN:>Removed {}
+RU:>Удалён {}
+
+EN:>Installed {}
+RU:>Установлен {}
+
+EN:>USB scan: WCH-Link devices found: {} (1a86:{} RV, 1a86:{} DAP)
+RU:>Поиск USB: найдено устройств WCH-Link: {} (1a86:{} RV, 1a86:{} DAP)
+
+EN:>{}: {} mode, selector {}
+RU:>{}: режим {}, селектор {}
+
+EN:>{}: {} mode, selector {}, no access
+RU:>{}: режим {}, селектор {}, нет доступа
+
+EN:>Writing {} bytes at {}
+RU:>Запись {} байт по адресу {}
+
+EN:>Writing done
+RU:>Запись завершена
+
+EN:>Verification passed
+RU:>Проверка пройдена
+
+EN:>Cannot save the firmware folder: {}
+RU:>Не удалось сохранить папку прошивки: {}
+
+EN:>Cannot save the language: {}
+RU:>Не удалось сохранить язык: {}
+
+EN:>Cannot save the settings: {}
+RU:>Не удалось сохранить настройки: {}
+
+EN:>Cannot read {}
+RU:>Не удалось прочитать {}

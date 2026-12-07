@@ -8,7 +8,9 @@ mod i18n;
 mod input;
 mod state;
 mod theme;
+mod udev;
 mod widgets;
+mod wlink_log;
 mod worker;
 
 use gpui::{

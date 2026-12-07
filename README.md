@@ -6,22 +6,48 @@ RISC-V MCUs (CH32V003/V103/V20x/V30x, CH32X035, CH32L103, CH5xx …).
 Written in Rust with [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui).
 **Wayland only.**
 
+![TuxWLink: a CH32V003 flashed and read-protected in automatic mode](img/app.png)
+
 ## Features
 
 - **Flash** ELF, Intel HEX and raw binaries (drag a file onto the window or press Ctrl+O).
   The gear next to the Flash button opens the options popover: erase before writing,
-  read-back verify, reset-and-run and SDI print; the active steps are summarised
-  under the button.
+  read-back verify, **enable read protection** after writing (verify runs first),
+  reset-and-run and SDI print; the active steps are summarised under the button.
+  Options are kept between runs.
+- **Automatic (production) flashing**: the **Auto** button next to Flash flashes
+  every chip that is connected to the probe, once. The probe stays open and asks
+  every 0.25 s whether a chip answers on SWD/SDI (one attach command, ~80 ms, no
+  retries); a chip that keeps answering for the *connect delay* (0.2–2 s, against
+  contact bounce in a fixture) is identified (family, UID, read protection) and
+  flashed with the current options: erase, write, verify, **read protection**,
+  reset. Then the run waits until the chip has stopped answering for three polls
+  before it takes the next one, so a chip left in the fixture is never flashed
+  twice. Chips that are already protected are skipped, or erased and flashed when
+  *Re-flash protected chips* is on. The status line shows the last result and
+  ✓/✕ counters; optional sounds mark success and failure, and every chip is
+  appended to `~/.local/share/tuxwlink/reports/flash-YYYY-MM-DD.csv` (time,
+  result, chip, UID, firmware, CRC32, message). With *Only chips like the first
+  one* (on by default) the first flashed chip sets the model of the batch, shown
+  in the status line; a chip of another model fails instead of being flashed.
+  The chip family is always detected, there is no chip picker. **Stop** ends
+  the run after the chip being flashed. The options are kept between runs.
 - **Probe** menu (the USB button in the Probe row): model, firmware, USB selector, RV ⇄ DAP
   switch and 3.3 V / 5 V target power.
-- **Target** (detect chip, chip ID, flash size, UID, read protection) and
-  **Maintenance** (reset, erase by debug interface / power cycle / RST pin, read
-  protection lock/unlock) sit above the Flash button and are dimmed until a probe
-  in RV mode is connected.
-- **Log** at the bottom of the window with wlink's own messages, optional verbose
-  output, copy and clear.
+- **Chip**: one row that keeps its height before and after **Detect**, so nothing
+  below it moves: model and flash size, UID (with a copy button) and the read
+  protection state; chip ID and the other details go to the log. The chip family
+  is always detected, there is no chip picker. **Maintenance** below it: reset,
+  unlock and lock read protection, and erase — the erase dialog asks how: by the
+  debug interface, by a power cycle or by the RST pin. Both rows are dimmed until
+  a probe in RV mode is connected (maintenance until a chip is detected).
+- **Log** at the bottom of the window, optional verbose output, copy and clear.
+  wlink's English messages are shown in the interface language as well (60
+  known message forms; register dumps and raw codes stay as they are).
+- Buttons that show only an icon (narrow window, long translations) name their
+  action in a tooltip.
 - **Languages**: English, Deutsch, Español, Français, Português, Русский, 中文 —
-  the button at the left of the header bar. The choice is kept in
+  the button at the left of the header bar; the log is translated too. The choice is kept in
   `$XDG_STATE_HOME/tuxwlink/language`; at the first start the system locale
   (`LANGUAGE`, `LC_ALL`, `LC_MESSAGES`, `LANG`) decides. Translations live in
   `assets/lang/*.lng` (`EN:>` English text, `XX:>` translation) and are built in;
@@ -40,9 +66,14 @@ cargo build --release
 ```
 
 The probe enumerates as `1a86:8010` in RV mode and `1a86:8012` in DAP mode, and
-both need a udev rule. When the app cannot open a probe, a banner at the top of the
-window (and the Probe menu) offers **Install Rules…** (writes the rules through `pkexec`, no replug needed)
-and **Copy Command**. Manually:
+both need a udev rule. At start the app reads every rule directory udev uses
+(`/etc`, `/run`, `/usr/local/lib`, `/usr/lib`, `/lib` `…/udev/rules.d`) and checks
+that some rule grants access (`MODE`, `GROUP` or `uaccess`) to both ids. If not, it
+offers to install `/etc/udev/rules.d/50-wch-link.rules` through `pkexec` (no replug
+needed); the same happens once when a connected probe cannot be opened. The main
+menu shows which rule gives access and can install or remove the app's own rule.
+When `pkexec` is not available, a dialog shows the terminal commands to copy.
+Manually:
 
 ```sh
 sudo cp packaging/50-wch-link.rules /etc/udev/rules.d/

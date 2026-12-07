@@ -27,6 +27,39 @@ pub enum AppEvent {
         ok: bool,
         message: String,
     },
+    /// State of automatic flashing.
+    Auto(AutoEvent),
+    /// Installing or removing the udev rule failed for another reason than
+    /// a cancelled password dialog: offer the terminal commands.
+    RootFailed {
+        remove: bool,
+        error: String,
+    },
+}
+
+/// What automatic flashing is doing.
+#[derive(Debug)]
+pub enum AutoEvent {
+    /// No chip connected (or the last one was removed).
+    Waiting,
+    /// A chip answered long enough and is being flashed.
+    Flashing,
+    /// The first chip of the run was flashed: from now on only chips of
+    /// this model (or family, when the model is unknown) are flashed.
+    Batch(String),
+    /// The chip is done; the run waits for it to be removed.
+    Done {
+        outcome: AutoOutcome,
+        message: String,
+    },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AutoOutcome {
+    Ok,
+    Failed,
+    /// Already protected and left alone.
+    Skipped,
 }
 
 static SENDER: OnceLock<Mutex<UnboundedSender<AppEvent>>> = OnceLock::new();
@@ -71,11 +104,13 @@ impl log::Log for UiLogger {
             return;
         }
         let mut message = record.args().to_string();
-        // wlink retries the attach a few times; its raw line is cryptic.
-        if message.starts_with("error Protocol(85,") && message.ends_with("retrying...") {
-            message = "No answer from the chip, retrying…".into();
-        }
         eprintln!("[{:<5} {}] {}", record.level(), record.target(), message);
+        // wlink writes English; show its lines in the interface language.
+        if record.target().starts_with("wlink")
+            && let Some(translated) = crate::wlink_log::translate(&message)
+        {
+            message = translated;
+        }
         // Only wlink / app messages belong in the user-facing console.
         let target = record.target();
         if target.starts_with("wlink") || target.starts_with("tuxwlink") {

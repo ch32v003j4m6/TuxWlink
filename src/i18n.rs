@@ -139,15 +139,25 @@ pub fn set_lang(lang: Lang) {
 
 /// The text in the current language (English when it has no translation).
 pub fn t(en: &'static str) -> &'static str {
-    match lang() {
-        Lang::En => en,
-        l => l.table().get(en).copied().unwrap_or(en),
-    }
+    t_in(lang(), en)
 }
 
 /// [`t`] with its `{}` places filled in order.
 pub fn tf(en: &'static str, args: &[&dyn std::fmt::Display]) -> String {
     fill(t(en), args)
+}
+
+/// The text in `lang` (English when it has no translation).
+pub fn t_in(lang: Lang, en: &'static str) -> &'static str {
+    match lang {
+        Lang::En => en,
+        l => l.table().get(en).copied().unwrap_or(en),
+    }
+}
+
+/// [`t_in`] with its `{}` places filled in order.
+pub fn tf_in(lang: Lang, en: &'static str, args: &[&dyn std::fmt::Display]) -> String {
+    fill(t_in(lang, en), args)
 }
 
 fn fill(template: &str, args: &[&dyn std::fmt::Display]) -> String {
@@ -264,10 +274,17 @@ mod tests {
             .collect();
         // Every literal passed to `tr(` / `tf(` in the sources, plus the
         // labels of the const tables that are translated where they are shown.
-        let mut texts: Vec<String> = [include_str!("app.rs"), include_str!("worker.rs")]
-            .into_iter()
-            .flat_map(literals)
-            .collect();
+        let mut texts: Vec<String> = [
+            include_str!("app.rs"),
+            include_str!("worker.rs"),
+            include_str!("udev.rs"),
+            include_str!("wlink_log.rs"),
+            include_str!("state.rs"),
+        ]
+        .into_iter()
+        .flat_map(literals)
+        .collect();
+        texts.extend(crate::wlink_log::TEMPLATES.iter().map(|s| s.to_string()));
         texts.extend(
             [
                 "High",
@@ -278,6 +295,9 @@ mod tests {
                 "Probe cuts target power first",
                 "Needs the nRST line connected",
                 "Raw binary",
+                "No answer from the chip, retrying…",
+                "yes",
+                "no",
             ]
             .map(String::from),
         );

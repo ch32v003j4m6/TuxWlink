@@ -97,9 +97,6 @@ ZH:>安装规则…
 EN:>Installing udev rules
 ZH:>正在安装 udev 规则
 
-EN:>Detect Again
-ZH:>重新检测
-
 EN:>Detect
 ZH:>检测
 
@@ -112,23 +109,11 @@ ZH:>尚未检测
 EN:>Wire SWDIO/SWCLK (or SDI) and press Detect
 ZH:>连接 SWDIO/SWCLK（或 SDI）后点击“检测”
 
-EN:>Chip
-ZH:>芯片
-
-EN:>Chip ID
-ZH:>芯片 ID
-
-EN:>Flash size
-ZH:>Flash 容量
-
 EN:>Unique ID copied
 ZH:>唯一 ID 已复制
 
 EN:>Protected
 ZH:>已保护
-
-EN:>Off
-ZH:>关闭
 
 EN:>Power cycle
 ZH:>断电重启
@@ -204,12 +189,6 @@ ZH:>DAP 模式
 
 EN:>Search Again
 ZH:>重新搜索
-
-EN:>Auto-detect
-ZH:>自动检测
-
-EN:>Use whatever the target reports
-ZH:>使用目标芯片报告的类型
 
 EN:>Open Firmware…
 ZH:>打开固件…
@@ -322,9 +301,6 @@ ZH:>找到 {} 个编程器
 EN:>Attaching target
 ZH:>正在连接目标芯片
 
-EN:>Detected {}
-ZH:>已检测到 {}
-
 EN:>{} does not support flash protection
 ZH:>{} 不支持 Flash 保护
 
@@ -409,9 +385,6 @@ ZH:>SDI 打印已启用：打开 WCH-Link 串口即可查看
 EN:>Flashed {} successfully
 ZH:>已成功烧录 {}
 
-EN:>Choose the chip family (or detect it) before a special erase
-ZH:>特殊擦除前请先选择（或检测）芯片系列
-
 EN:>Opening probe
 ZH:>正在打开编程器
 
@@ -438,12 +411,6 @@ ZH:>编程器处于 DAP 模式，请在编程器菜单中切换到 RV 模式。
 
 EN:>This WCH-Link model cannot program {}. A WCH-LinkE is needed.
 ZH:>此型号的 WCH-Link 无法烧录 {}，需要 WCH-LinkE。
-
-EN:>Unknown chip family ({}). Pick the chip family manually from the chip menu.
-ZH:>未知的芯片系列（{}）。请在芯片菜单中手动选择。
-
-EN:>{} is selected but a {} is connected. Choose Auto-detect or {}.
-ZH:>已选择 {}，但连接的是 {}。请选择“自动检测”或 {}。
 
 EN:>The probe stopped responding. Replug it and try again.
 ZH:>编程器无响应，请重新插拔后重试。
@@ -490,8 +457,455 @@ ZH:>需要连接 nRST 线
 EN:>Probe
 ZH:>编程器
 
-EN:>TuxWLink {} started
-ZH:>TuxWLink {} 已启动
-
 EN:>Raw binary
 ZH:>原始二进制
+
+EN:>No udev rule gives access to: {}
+ZH:>没有 udev 规则授予以下设备的访问权限：{}
+
+EN:>Removing the udev rule
+ZH:>正在删除 udev 规则
+
+EN:>Install USB access rule…
+ZH:>安装 USB 访问规则…
+
+EN:>Remove USB access rule…
+ZH:>删除 USB 访问规则…
+
+EN:>USB access rule: installed
+ZH:>USB 访问规则：已安装
+
+EN:>USB access granted by another rule
+ZH:>USB 访问权限由其他规则授予
+
+EN:>USB access rule: incomplete
+ZH:>USB 访问规则：不完整
+
+EN:>USB access rule: not installed
+ZH:>USB 访问规则：未安装
+
+EN:>Remove the USB Access Rule?
+ZH:>删除 USB 访问规则？
+
+EN:>The rule file will be deleted. Then only root can open the probe. The system asks for the administrator password.
+ZH:>规则文件将被删除，之后只有 root 才能打开编程器。系统会要求输入管理员密码。
+
+EN:>Remove
+ZH:>删除
+
+EN:>USB Access Is Not Set Up
+ZH:>尚未设置 USB 访问权限
+
+EN:>No udev rule gives this user access to:
+ZH:>没有 udev 规则授予当前用户访问以下设备的权限：
+
+EN:>Without it the probe cannot be opened. Install the rule {}? The system asks for the administrator password.
+ZH:>没有它就无法打开编程器。要安装规则 {} 吗？系统会要求输入管理员密码。
+
+EN:>Not Now
+ZH:>暂不
+
+EN:>Install
+ZH:>安装
+
+EN:>The udev Rule Was Not Removed
+ZH:>udev 规则未删除
+
+EN:>The udev Rule Was Not Installed
+ZH:>udev 规则未安装
+
+EN:>Remove it in a terminal with these commands:
+ZH:>请在终端中用以下命令删除：
+
+EN:>Install it in a terminal with these commands:
+ZH:>请在终端中用以下命令安装：
+
+EN:>Copy Commands
+ZH:>复制命令
+
+EN:>udev rule removed
+ZH:>udev 规则已删除
+
+EN:>WCH-Link, {} mode ({})
+ZH:>WCH-Link，{} 模式（{}）
+
+EN:>{} was not written
+ZH:>未能写入 {}
+
+EN:>{} was not deleted
+ZH:>未能删除 {}
+
+EN:>Waiting for a chip…
+ZH:>正在等待芯片…
+
+EN:>Stopping…
+ZH:>正在停止…
+
+EN:>Replace the chip
+ZH:>请更换芯片
+
+EN:>Stop
+ZH:>停止
+
+EN:>Enable read protection
+ZH:>启用读保护
+
+EN:>Closes debug access; Verify runs before it
+ZH:>关闭调试访问；校验在此之前进行
+
+EN:>Automatic flashing
+ZH:>自动烧录
+
+EN:>Re-flash protected chips
+ZH:>重新烧录已保护的芯片
+
+EN:>Erases them first; otherwise they are skipped
+ZH:>先擦除它们；否则跳过
+
+EN:>Sound signals
+ZH:>声音提示
+
+EN:>After every chip: done or error
+ZH:>每颗芯片完成后：成功或错误
+
+EN:>Save a report
+ZH:>保存报告
+
+EN:>CSV: time, chip, UID, firmware, result
+ZH:>CSV：时间、芯片、UID、固件、结果
+
+EN:>Open Report Folder
+ZH:>打开报告文件夹
+
+EN:>Automatic flashing results (CSV)
+ZH:>自动烧录结果（CSV）
+
+EN:>{} s
+ZH:>{} 秒
+
+EN:>Connect delay
+ZH:>连接延迟
+
+EN:>A chip must answer this long before it is flashed
+ZH:>芯片需持续响应这么久才会开始烧录
+
+EN:>Reset after protection failed ({}): power the chip again to start it
+ZH:>加保护后复位失败（{}）：请重新给芯片上电以启动
+
+EN:>Flashed {} and protected
+ZH:>已烧录 {} 并加保护
+
+EN:>Report: {}
+ZH:>报告：{}
+
+EN:>Cannot write the report {}: {}
+ZH:>无法写入报告 {}：{}
+
+EN:>Auto flashing {} (CRC32 {}): connect a chip
+ZH:>自动烧录 {}（CRC32 {}）：请连接芯片
+
+EN:>Done — replace the chip
+ZH:>完成——请更换芯片
+
+EN:>Skipped — replace the chip
+ZH:>已跳过——请更换芯片
+
+EN:>Failed — replace the chip
+ZH:>失败——请更换芯片
+
+EN:>Auto flashing stopped: {} flashed, {} failed, {} skipped
+ZH:>自动烧录已停止：成功 {} 个，失败 {} 个，跳过 {} 个
+
+EN:>Unknown chip
+ZH:>未知芯片
+
+EN:>already protected, not flashed
+ZH:>已加保护，未烧录
+
+EN:>Only chips like the first one
+ZH:>仅限与第一颗相同的芯片
+
+EN:>The first flashed chip sets the model of the batch
+ZH:>第一颗烧录的芯片决定本批次的型号
+
+EN:>Batch: {}
+ZH:>批次：{}
+
+EN:>Batch: {}. Chips of another model will not be flashed
+ZH:>批次：{}。其他型号的芯片将不会被烧录
+
+EN:>not flashed: the batch is {}
+ZH:>未烧录：本批次为 {}
+
+EN:>Detect the chip before a special erase
+ZH:>特殊擦除前请先检测芯片
+
+EN:>Unknown chip family ({}): this version of TuxWLink does not support it.
+ZH:>未知的芯片系列（{}）：此版本的 TuxWLink 不支持。
+
+EN:>{} was expected, but a {} is connected.
+ZH:>预期为 {}，但连接的是 {}。
+
+EN:>Not protected
+ZH:>未保护
+
+EN:>read protection on
+ZH:>读保护已开启
+
+EN:>read protection off
+ZH:>读保护已关闭
+
+EN:>Detected {}: {}
+ZH:>已检测到 {}：{}
+
+EN:>Main Menu
+ZH:>主菜单
+
+EN:>Remove the firmware file
+ZH:>移除固件文件
+
+EN:>Flash Options
+ZH:>烧录选项
+
+EN:>Copy UID
+ZH:>复制 UID
+
+EN:>Copy Log
+ZH:>复制日志
+
+EN:>Clear Log
+ZH:>清空日志
+
+EN:>Reset the chip
+ZH:>复位芯片
+
+EN:>Remove read protection
+ZH:>解除读保护
+
+EN:>Erase the flash
+ZH:>擦除闪存
+
+EN:>No answer from the chip, retrying…
+ZH:>芯片无应答，正在重试…
+
+EN:>yes
+ZH:>是
+
+EN:>no
+ZH:>否
+
+EN:>Connected to {}
+ZH:>已连接到 {}
+
+EN:>Switch mode for WCH-LinkRV
+ZH:>正在切换 WCH-LinkRV 的模式
+
+EN:>Cannot switch mode for WCH-LinkRV: not supported
+ZH:>无法切换 WCH-LinkRV 的模式：不支持
+
+EN:>Switch mode WCH-LinkDAP {}
+ZH:>切换到 WCH-LinkDAP 模式 {}
+
+EN:>Enable 3.3V Output
+ZH:>3.3V 输出已开启
+
+EN:>Disable 3.3V Output
+ZH:>3.3V 输出已关闭
+
+EN:>Enable 5V Output
+ZH:>5V 输出已开启
+
+EN:>Disable 5V Output
+ZH:>5V 输出已关闭
+
+EN:>read data ep {} bytes
+ZH:>数据端点读取了 {} 字节
+
+EN:>Read {} as {} format
+ZH:>读取 {}，格式为 {}
+
+EN:>ELF target architecture: {}
+ZH:>ELF 目标架构：{}
+
+EN:>ELF file carries no RISC-V arch attribute
+ZH:>ELF 文件没有 RISC-V 架构属性
+
+EN:>Failed to read ELF attributes: {}
+ZH:>无法读取 ELF 属性：{}
+
+EN:>Merge firmware sections with gap: {}
+ZH:>合并固件段，间隙：{}
+
+EN:>found {} sections
+ZH:>找到 {} 个段
+
+EN:>The debug interface has been opened, there is a risk of code leakage.
+ZH:>调试接口已打开，存在代码泄露风险。
+
+EN:>Please ensure that the debug interface has been closed before leaving factory!
+ZH:>设备出厂前请务必关闭调试接口！
+
+EN:>Failed to open USB device: {}
+ZH:>无法打开 USB 设备：{}
+
+EN:>It's likely the udev rules are not installed properly. Please refer to README.md for more details.
+ZH:>udev 规则可能未正确安装。
+
+EN:>dmi_read: busy, retrying
+ZH:>dmi_read：忙，正在重试
+
+EN:>Not halt, try send
+ZH:>内核未停止，重新发送停止命令
+
+EN:>Resume fails
+ZH:>恢复运行失败
+
+EN:>Already running, nop
+ZH:>已在运行
+
+EN:>Resumed
+ZH:>已恢复运行
+
+EN:>Current WCH-Link variant doesn't support the choosen MCU, please use WCH-LinkE!
+ZH:>当前 WCH-Link 型号不支持所选单片机，请使用 WCH-LinkE！
+
+EN:>CH32V205 requires WCH-Link firmware v3.6 or later, current is v{}. The chip may be misdetected as CH32V20X. Please update the probe firmware.
+ZH:>CH32V205 需要 WCH-Link 固件 v3.6 或更高版本，当前为 v{}。芯片可能被误识别为 CH32V20X。请更新编程器固件。
+
+EN:>CH32V205 requires WCH-Link firmware v3.6 or later, current is v{}. Detection and flashing may misbehave. Please update the probe firmware.
+ZH:>CH32V205 需要 WCH-Link 固件 v3.6 或更高版本，当前为 v{}。检测和烧录可能出错。请更新编程器固件。
+
+EN:>Attached chip type ({}) does not match expected chip type ({})
+ZH:>已连接的芯片类型（{}）与预期类型（{}）不符
+
+EN:>Attached chip: {}
+ZH:>已连接芯片：{}
+
+EN:>Detach also failed: {}
+ZH:>断开连接也失败了：{}
+
+EN:>Chip ESIG: {}
+ZH:>芯片 ESIG：{}
+
+EN:>Flash protected: {}
+ZH:>闪存已保护：{}
+
+EN:>Read protected: {}
+ZH:>读保护：{}
+
+EN:>Flash is protected, debug access is not available
+ZH:>闪存已保护，无法进行调试访问
+
+EN:>Flash is write protected!
+ZH:>闪存已写保护！
+
+EN:>try to unprotect...
+ZH:>正在尝试解除保护…
+
+EN:>Flash already protected
+ZH:>闪存已处于保护状态
+
+EN:>Flash is protected, unprotecting...
+ZH:>闪存已保护，正在解除保护…
+
+EN:>Flash is write protected, unprotecting...
+ZH:>闪存已写保护，正在解除保护…
+
+EN:>Unknown flash write protect status: {}
+ZH:>未知的写保护状态：{}
+
+EN:>Unknown flash protect status: {}
+ZH:>未知的闪存保护状态：{}
+
+EN:>A9 BD F9 F3 sequence detected!
+ZH:>检测到 A9 BD F9 F3 序列！
+
+EN:>If the chip is just put into debug mode, you should flash the new firmware to the chip first
+ZH:>如果芯片刚进入调试模式，请先烧录新固件
+
+EN:>Or else this indicates a reading to invalid location
+ZH:>否则说明读取了无效地址
+
+EN:>Chip UID: {}
+ZH:>芯片 UID：{}
+
+EN:>RISC-V ISA: {}
+ZH:>RISC-V 指令集：{}
+
+EN:>RISC-V arch: {}
+ZH:>RISC-V 内核：{}
+
+EN:>Flash size {}KiB
+ZH:>闪存容量 {} KiB
+
+EN:>Reset failed
+ZH:>复位失败
+
+EN:>Reset status clear failed
+ZH:>无法清除复位状态
+
+EN:>Reset status cleared
+ZH:>复位状态已清除
+
+EN:>Reseted
+ZH:>已复位
+
+EN:>Reattach chip
+ZH:>重新连接芯片
+
+EN:>ESIG flash size is unprogrammed, using the {} family flash size
+ZH:>ESIG 中未写入闪存容量，使用 {} 系列的容量
+
+EN:>SRAM CODE split mode: {}
+ZH:>SRAM/CODE 划分模式：{}
+
+EN:>Using write pack size {} data pack size {}
+ZH:>写入包大小 {}，数据包大小 {}
+
+EN:>Flash OP written
+ZH:>闪存编程例程已写入
+
+EN:>Fastprogram done
+ZH:>快速编程完成
+
+EN:>Serial number: {}
+ZH:>序列号：{}
+
+EN:>error {}, retrying...
+ZH:>错误 {}，正在重试…
+
+EN:>Removed {}
+ZH:>已删除 {}
+
+EN:>Installed {}
+ZH:>已安装 {}
+
+EN:>USB scan: WCH-Link devices found: {} (1a86:{} RV, 1a86:{} DAP)
+ZH:>USB 扫描：找到 WCH-Link 设备 {} 个（1a86:{} RV，1a86:{} DAP）
+
+EN:>{}: {} mode, selector {}
+ZH:>{}：{} 模式，选择器 {}
+
+EN:>{}: {} mode, selector {}, no access
+ZH:>{}：{} 模式，选择器 {}，无访问权限
+
+EN:>Writing {} bytes at {}
+ZH:>正在写入 {} 字节，地址 {}
+
+EN:>Writing done
+ZH:>写入完成
+
+EN:>Verification passed
+ZH:>校验通过
+
+EN:>Cannot save the firmware folder: {}
+ZH:>无法保存固件文件夹：{}
+
+EN:>Cannot save the language: {}
+ZH:>无法保存语言：{}
+
+EN:>Cannot save the settings: {}
+ZH:>无法保存设置：{}
+
+EN:>Cannot read {}
+ZH:>无法读取 {}
